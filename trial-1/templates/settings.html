@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Settings - StudyBot</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f6f8fb;
+            color: #1f2937;
+        }
+
+        .settings-page {
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .settings-container {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+
+        /* =========================================
+           TOP BAR
+        ========================================= */
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 10px 16px;
+
+            background: white;
+            color: #374151;
+
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+
+            transition: all 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+            transform: translateX(-2px);
+        }
+
+
+        /* =========================================
+           PAGE TITLE
+        ========================================= */
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px 0;
+
+            font-size: 30px;
+            font-weight: 700;
+
+            color: #111827;
+        }
+
+        .page-heading p {
+            margin: 0;
+
+            font-size: 15px;
+            line-height: 1.6;
+
+            color: #6b7280;
+        }
+
+
+        /* =========================================
+           SETTINGS CARD
+        ========================================= */
+
+        .settings-card {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+
+            padding: 28px;
+
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+
+            margin-bottom: 26px;
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: #eef4ff;
+
+            font-size: 21px;
+        }
+
+        .card-header h2 {
+            margin: 0 0 4px 0;
+
+            font-size: 18px;
+            font-weight: 650;
+
+            color: #111827;
+        }
+
+        .card-header p {
+            margin: 0;
+
+            font-size: 13px;
+
+            color: #6b7280;
+        }
+
+
+
+
+        /* =========================================
+           QUICK NAVIGATION
+        ========================================= */
+
+        .navigation-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f7ff 100%);
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 25px 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+        }
+
+        .navigation-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .navigation-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 72px;
+            padding: 15px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #312e81;
+            text-decoration: none;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+
+        .navigation-link:hover {
+            transform: translateY(-2px);
+            border-color: #c4b5fd;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, .10);
+        }
+
+        .navigation-link-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 11px;
+            background: #ede9fe;
+            font-size: 20px;
+        }
+
+        .navigation-link strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .navigation-link small {
+            display: block;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #6b7280;
+        }
+
+
+        /* =========================================
+           FORM
+        ========================================= */
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-label {
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            color: #374151;
+        }
+
+        .form-help {
+            margin-top: 7px;
+
+            font-size: 12px;
+            line-height: 1.5;
+
+            color: #9ca3af;
+        }
+
+        .form-input {
+            width: 100%;
+
+            padding: 12px 14px;
+
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+
+            background: white;
+
+            font-size: 14px;
+            color: #111827;
+
+            outline: none;
+
+            transition:
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: #6366f1;
+
+            box-shadow:
+                0 0 0 3px rgba(99, 102, 241, 0.10);
+        }
+
+        .form-input:disabled {
+            background: #f9fafb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+
+        /* =========================================
+           SAVE BUTTON
+        ========================================= */
+
+        .save-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 11px 20px;
+
+            border: none;
+            border-radius: 10px;
+
+            background: #4f46e5;
+            color: white;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.2s ease;
+        }
+
+        .save-button:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.20);
+        }
+
+        .save-button:active {
+            transform: translateY(0);
+        }
+
+
+        /* =========================================
+           SUCCESS MESSAGE
+        ========================================= */
+
+        .success-message {
+            margin-bottom: 22px;
+
+            padding: 12px 14px;
+
+            border-radius: 10px;
+
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+
+            color: #047857;
+
+            font-size: 13px;
+        }
+
+
+        /* =========================================
+           DELETE CARD
+        ========================================= */
+
+        .delete-card {
+            background: white;
+
+            border: 1px solid #f0d4d4;
+            border-radius: 16px;
+
+            padding: 24px;
+
+            box-shadow: 0 3px 14px rgba(15, 23, 42, 0.03);
+        }
+
+        .delete-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .delete-icon {
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 11px;
+
+            background: #fef2f2;
+
+            font-size: 19px;
+
+            flex-shrink: 0;
+        }
+
+        .delete-content {
+            flex: 1;
+        }
+
+        .delete-content h2 {
+            margin: 0 0 6px 0;
+
+            font-size: 17px;
+            font-weight: 650;
+
+            color: #374151;
+        }
+
+        .delete-content p {
+            margin: 0;
+
+            font-size: 13px;
+            line-height: 1.6;
+
+            color: #6b7280;
+        }
+
+        .delete-button {
+            margin-top: 20px;
+
+            padding: 10px 17px;
+
+            border: 1px solid #ef4444;
+            border-radius: 9px;
+
+            background: white;
+            color: #dc2626;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.2s ease;
+        }
+
+        .delete-button:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+
+        /* =========================================
+           FOOTER NOTE
+        ========================================= */
+
+        .settings-note {
+            text-align: center;
+
+            margin-top: 24px;
+
+            font-size: 12px;
+
+            color: #9ca3af;
+        }
+
+
+        /* =========================================
+           QUIZ REMINDERS & HISTORY
+        ========================================= */
+
+        .reminders-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffffff 0%, #f7f5ff 100%);
+            border: 1px solid #e3defe;
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.07);
+        }
+
+        .reminders-card::before {
+            content: "";
+            position: absolute;
+            top: -48px;
+            right: -38px;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.08);
+            pointer-events: none;
+        }
+
+        .reminders-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .reminders-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: #ede9fe;
+            font-size: 23px;
+        }
+
+        .reminders-header h2 {
+            margin: 0 0 6px;
+            color: #312e81;
+            font-size: 19px;
+        }
+
+        .reminders-header p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .reminders-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0;
+            position: relative;
+        }
+
+        .reminder-button, .schedule-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .reminder-button {
+            border: 0;
+            background: #5b4bdb;
+            color: #fff;
+        }
+
+        .reminder-button:hover {
+            background: #4938c8;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, .2);
+            transform: translateY(-1px);
+        }
+
+        .schedule-link {
+            border: 1px solid #ddd6fe;
+            background: #fff;
+            color: #5145a5;
+        }
+
+        .schedule-link:hover { background: #f5f3ff; }
+
+        .reminder-status {
+            margin: 8px 0 16px;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .run-list {
+            position: relative;
+            margin-top: 12px;
+            border-top: 1px solid #e9e5fb;
+        }
+
+        .run-empty {
+            padding: 20px 16px;
+            margin-top: 14px;
+            text-align: center;
+            background: rgba(255,255,255,.78);
+            border: 1px dashed #d8d0fa;
+            border-radius: 12px;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .run-empty strong {
+            display: block;
+            color: #4338a8;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .run-item {
+            padding: 15px 2px;
+            border-bottom: 1px solid #e9e5fb;
+        }
+
+        .run-item:last-child { border-bottom: 0; }
+
+        .run-item-title {
+            color: #312e81;
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .run-meta {
+            margin: 6px 0 10px;
+            color: #6b7280;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .run-status {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #ede9fe;
+            color: #5b21b6;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: capitalize;
+            vertical-align: 1px;
+        }
+
+        .run-open-button {
+            padding: 7px 11px;
+            border: 1px solid #ddd6fe;
+            border-radius: 8px;
+            background: #fff;
+            color: #5145a5;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .run-open-button:hover { background: #f5f3ff; }
+
+        .scheduled-quiz-view {
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid #e3defe;
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .scheduled-question {
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f8f7ff;
+            color: #374151;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        /* =========================================
+           MOBILE
+        ========================================= */
+
+        @media (max-width: 600px) {
+
+            .settings-page {
+                padding: 25px 15px;
+            }
+
+            .top-bar {
+                margin-bottom: 24px;
+            }
+
+            .page-heading h1 {
+                font-size: 26px;
+            }
+
+            .settings-card,
+            .delete-card,
+            .navigation-card {
+                padding: 21px;
+            }
+
+            .navigation-actions {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="settings-page">
+
+        <div class="settings-container">
+
+
+            <!-- =========================================
+                 TOP BAR
+            ========================================= -->
+
+            <div class="top-bar">
+
+                <a
+                    href="{{ url_for('home') }}"
+                    class="back-button"
+                >
+                    ← Back to Chat
+                </a>
+
+            </div>
+
+
+            <!-- =========================================
+                 PAGE HEADING
+            ========================================= -->
+
+            <div class="page-heading">
+
+                <h1>
+                    Settings
+                </h1>
+
+                <p>
+                    Manage your StudyBot profile and keep your study space the way you like it.
+                </p>
+
+            </div>
+
+
+            <!-- =========================================
+                 NAVIGATION & QUICK ACCESS
+            ========================================= -->
+
+            <section class="navigation-card" aria-labelledby="navigation-heading">
+                <div class="card-header" style="margin-bottom: 0;">
+                    <div class="card-icon" style="background:#ede9fe;">🧭</div>
+                    <div>
+                        <h2 id="navigation-heading">Quick Navigation</h2>
+                        <p>Go back to your main StudyBot chat or switch your study profile.</p>
+                    </div>
+                </div>
+
+                <div class="navigation-actions">
+                    <a class="navigation-link" href="{{ url_for('logout') }}">
+                        <span class="navigation-link-icon" aria-hidden="true">🔐</span>
+                        <span>
+                            <strong>Back to Account Login</strong>
+                            <small>Sign out and return to the main account login page</small>
+                        </span>
+                    </a>
+
+                    <a class="navigation-link" href="{{ url_for('profile_selection') }}">
+                        <span class="navigation-link-icon" aria-hidden="true">👤</span>
+                        <span>
+                            <strong>Choose a Profile</strong>
+                            <small>Return to profile selection</small>
+                        </span>
+                    </a>
+                </div>
+            </section>
+
+
+            <!-- =========================================
+                 PROFILE SETTINGS
+            ========================================= -->
+
+            <div class="settings-card">
+
+                <div class="card-header">
+
+                    <div class="card-icon">
+                        👤
+                    </div>
+
+                    <div>
+
+                        <h2>
+                            Profile Settings
+                        </h2>
+
+                        <p>
+                            Update the information used for your StudyBot profile.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                {% if success %}
+
+                <div class="success-message">
+
+                    ✓ Your profile has been updated successfully.
+
+                </div>
+
+                {% endif %}
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for('settings') }}"
+                >
+
+
+                    <!-- DISPLAY NAME -->
+
+                    <div class="form-group">
+
+                        <label
+                            for="display_name"
+                            class="form-label"
+                        >
+                            Display Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="display_name"
+                            name="display_name"
+                            class="form-input"
+                            value="{{ profile.display_name or '' }}"
+                            placeholder="Enter your name"
+                            required
+                        >
+
+                        <div class="form-help">
+                            This is the name StudyBot will use when greeting you.
+                        </div>
+
+                    </div>
+
+
+                    <!-- USERNAME -->
+
+                    <div class="form-group">
+
+                        <label
+                            for="username"
+                            class="form-label"
+                        >
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            class="form-input"
+                            value="{{ profile.username }}"
+                            disabled
+                        >
+
+                        <div class="form-help">
+                            Your username is your permanent profile login name and cannot be changed here.
+                        </div>
+
+                    </div>
+
+
+                    <!-- SAVE -->
+
+                    <button
+                        type="submit"
+                        class="save-button"
+                    >
+                        Save Changes
+                    </button>
+
+
+                </form>
+
+            </div>
+
+
+            <!-- =========================================
+                 STUDY REMINDERS & GENERATED QUIZZES
+            ========================================= -->
+
+            <section class="reminders-card" aria-labelledby="reminders-heading">
+                <div class="reminders-header">
+                    <div class="reminders-icon" aria-hidden="true">🔔</div>
+                    <div>
+                        <h2 id="reminders-heading">Generated quizzes &amp; reminders</h2>
+                        <p>Keep track of your scheduled quizzes and turn on gentle browser reminders for when a new quiz is ready.</p>
+                    </div>
+                </div>
+
+                <div class="reminders-actions">
+                    <button class="reminder-button" id="settings-enable-notifications" type="button">🔔 Enable browser notifications</button>
+                    <a class="schedule-link" href="{{ url_for('quiz_schedule_page') }}">🗓️ Manage quiz schedules</a>
+                </div>
+                <p class="reminder-status" id="settings-notification-status" role="status">The scheduler runs while StudyBot is running. Keep this page open to receive in-browser reminders. Missed schedules are processed when the app starts again.</p>
+
+            
+                <div class="scheduled-quiz-view" id="settings-quiz-view" hidden>
+                    <h3 id="settings-quiz-title" style="margin:0 0 12px;color:#312e81;font-size:16px;">Scheduled quiz</h3>
+                    <div id="settings-quiz-content"></div>
+                </div>
+            </section>
+
+            <script>
+            (() => {
+                const runsElement = document.getElementById('settings-quiz-runs');
+                const notificationButton = document.getElementById('settings-enable-notifications');
+                const notificationStatus = document.getElementById('settings-notification-status');
+                const quizView = document.getElementById('settings-quiz-view');
+                const quizTitle = document.getElementById('settings-quiz-title');
+                const quizContent = document.getElementById('settings-quiz-content');
+                const seenRuns = new Set();
+                let notificationsReady = false;
+
+                const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[ch]));
+
+                async function requestJson(url) {
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const text = await response.text();
+                    let data;
+                    try { data = text ? JSON.parse(text) : {}; }
+                    catch { throw new Error(`The server returned an unexpected response (${response.status}).`); }
+                    if (!response.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+                    return data;
+                }
+
+                async function loadQuizRuns() {
+                    const items = await requestJson('/api/weekly-quiz-runs');
+                    if (!Array.isArray(items) || items.length === 0) {
+                        runsElement.innerHTML = '<div class="run-empty"><strong>No scheduled quizzes yet</strong>Your first generated quiz will appear here. Create a weekly schedule to get started.</div>';
+                        return;
+                    }
+                    runsElement.innerHTML = items.map(run => `
+                        <article class="run-item">
+                            <div class="run-item-title">${escapeHtml(run.topic)} <span class="run-status">${escapeHtml(run.status)}</span></div>
+                            <p class="run-meta">Scheduled for ${escapeHtml(run.scheduled_for)}${run.message ? ` · ${escapeHtml(run.message)}` : ''}</p>
+                            ${run.status === 'generated' ? `<button class="run-open-button" type="button" data-run-id="${Number(run.id)}">Open quiz →</button>` : ''}
+                        </article>`).join('');
+                    runsElement.querySelectorAll('[data-run-id]').forEach(button => {
+                        button.addEventListener('click', () => openScheduledQuiz(Number(button.dataset.runId)));
+                    });
+                }
+
+                async function openScheduledQuiz(id) {
+                    try {
+                        const run = await requestJson(`/api/weekly-quiz-runs/${id}`);
+                        quizView.hidden = false;
+                        quizTitle.textContent = `${run.topic || 'Scheduled quiz'}`;
+                        const questions = Array.isArray(run.questions) ? run.questions : [];
+                        quizContent.innerHTML = questions.map((question, index) => {
+                            const prompt = question.question || question.text || 'Question';
+                            const options = Array.isArray(question.options) ? `<div>${question.options.map(option => `<div>${escapeHtml(typeof option === 'string' ? option : (option.label || option.text || option.value || ''))}</div>`).join('')}</div>` : '';
+                            const answer = question.answer || question.correct_answer;
+                            return `<div class="scheduled-question"><strong>${index + 1}. ${escapeHtml(prompt)}</strong>${options}${answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : ''}</div>`;
+                        }).join('') || '<p class="reminder-status">No questions were saved for this quiz.</p>';
+                        quizView.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } catch (error) {
+                        notificationStatus.textContent = error.message;
+                    }
+                }
+
+                notificationButton.addEventListener('click', async () => {
+                    if (!('Notification' in window)) {
+                        notificationStatus.textContent = 'This browser does not support desktop notifications.';
+                        return;
+                    }
+                    try {
+                        const permission = await Notification.requestPermission();
+                        if (permission === 'granted') {
+                            notificationStatus.textContent = 'Browser reminders are enabled. Keep StudyBot open on this page to receive reminders.';
+                            new Notification('StudyBot reminders enabled', { body: 'We’ll let you know when a scheduled quiz is ready while this page is open.' });
+                        } else {
+                            notificationStatus.textContent = 'Notifications were not enabled. You can change this in your browser site settings.';
+                        }
+                    } catch (error) {
+                        notificationStatus.textContent = 'Could not enable notifications in this browser.';
+                    }
+                });
+
+                async function checkForNewRuns() {
+                    try {
+                        const items = await requestJson('/api/weekly-quiz-runs');
+                        for (const run of items) {
+                            if (!seenRuns.has(run.id)) {
+                                seenRuns.add(run.id);
+                                if (notificationsReady && run.status === 'generated' && 'Notification' in window && Notification.permission === 'granted') {
+                                    new Notification('StudyBot quiz is ready', { body: `Your quiz on ${run.topic} has been generated.` });
+                                }
+                            }
+                        }
+                        notificationsReady = true;
+                        await loadQuizRuns();
+                    } catch (error) {
+                        if (runsElement.querySelector('.run-empty')?.textContent.includes('Loading')) {
+                            runsElement.innerHTML = `<div class="run-empty">${escapeHtml(error.message)}</div>`;
+                        }
+                    }
+                }
+
+                checkForNewRuns();
+                window.setInterval(checkForNewRuns, 30000);
+            })();
+            </script>
+
+            <!-- =========================================
+                 DELETE PROFILE
+            ========================================= -->
+
+            <div class="delete-card">
+
+                <div class="delete-header">
+
+                    <div class="delete-icon">
+                        🗑️
+                    </div>
+
+                    <div class="delete-content">
+
+                        <h2>
+                            Delete Profile
+                        </h2>
+
+                        <p>
+                            Permanently remove this study profile and its associated study data.
+                            This action cannot be undone.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for('delete_profile') }}"
+                    onsubmit="return confirm(
+                        'Are you sure you want to permanently delete this profile? This action cannot be undone.'
+                    );"
+                >
+
+                    <button
+                        type="submit"
+                        class="delete-button"
+                    >
+                        Delete Profile
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- =========================================
+                 FOOTER
+            ========================================= -->
+
+            <div class="settings-note">
+
+                StudyBot · Your personal study companion
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

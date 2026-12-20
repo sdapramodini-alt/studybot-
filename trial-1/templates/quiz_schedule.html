@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+
+
+
+
+
+
+<head>
+
+
+
+
+
+
+
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+
+
+
+
+<title>Weekly Quiz Scheduler | StudyBot</title>
+
+
+
+
+
+
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+
+
+
+
+
+<style>
+:root{--sb-ink:#17233d;--sb-muted:#66738b;--sb-blue:#315fe8;--sb-blue-dark:#2348bd;--sb-pale:#eef3ff;--sb-line:#e5eaf4;--sb-card:#fff;--sb-bg:#f5f7fc;--sb-green:#13845b;--sb-shadow:0 12px 32px rgba(25,45,90,.07)}
+html{scroll-behavior:smooth;scroll-padding-top:22px}body{background:var(--sb-bg);color:var(--sb-ink)}.app{min-height:100vh}.schedule-main{flex:1;min-width:0;max-width:none;margin:0;padding:30px clamp(18px,3vw,42px) 54px;overflow-y:auto;background:linear-gradient(180deg,#f7f9ff 0,#f5f7fc 260px)}
+.dashboard-hero{position:relative;overflow:hidden;padding:30px clamp(22px,3vw,38px);border-radius:24px;background:linear-gradient(115deg,#233fa9 0%,#315fe8 55%,#6689ff 100%);color:#fff;box-shadow:0 18px 38px rgba(49,95,232,.2);margin-bottom:22px}.dashboard-hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-65px;top:-100px;border:38px solid rgba(255,255,255,.09);pointer-events:none}.hero-eyebrow{font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800;opacity:.82;margin:0 0 12px}.dashboard-hero h1{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.15;margin:0 0 12px;color:#fff}.dashboard-hero p{max-width:760px;line-height:1.65;color:rgba(255,255,255,.88);margin:0}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px;position:relative;z-index:1}.hero-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;padding:10px 15px;border-radius:11px;background:#fff;color:#2447b5;font-weight:750;font-size:.9rem;border:1px solid rgba(255,255,255,.65);transition:transform .18s,box-shadow .18s}.hero-link:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(10,25,80,.18)}.hero-link.secondary{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.3)}
+.dashboard-section-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:28px 2px 12px}.dashboard-section-heading h2{font-size:1.12rem;margin:0;color:var(--sb-ink)}.dashboard-section-heading p{font-size:.88rem;color:var(--sb-muted);margin:5px 0 0}.schedule-card{background:var(--sb-card);border:1px solid var(--sb-line);border-radius:19px;padding:clamp(18px,2.2vw,26px);margin:15px 0;box-shadow:var(--sb-shadow);scroll-margin-top:20px}.schedule-card h2,.review-panel h3{color:var(--sb-ink);font-size:1.15rem;margin:0 0 9px}.schedule-card>p{line-height:1.65}.schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-weight:750;color:#34425d;font-size:.9rem}.field input,.field select,.commitment-row input,.commitment-row select{padding:12px 13px;border:1px solid #d8dfed;border-radius:11px;font:inherit;background:#fff;color:var(--sb-ink);min-width:0;transition:border-color .18s,box-shadow .18s}.field input:focus,.field select:focus,.commitment-row input:focus,.commitment-row select:focus{outline:0;border-color:#6d8df5;box-shadow:0 0 0 3px rgba(49,95,232,.12)}.wide{grid-column:1/-1}.primary,.small-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border:0;border-radius:11px;cursor:pointer;font:inherit;font-weight:750;text-decoration:none;transition:transform .16s,background .16s,box-shadow .16s}.primary{background:var(--sb-blue);color:#fff;box-shadow:0 5px 12px rgba(49,95,232,.16)}.primary:hover{background:var(--sb-blue-dark);transform:translateY(-1px)}.primary:disabled{opacity:.6;cursor:wait;transform:none}.small-btn{background:#edf2ff;color:#2d4fbc;margin:3px}.small-btn:hover{background:#dfe8ff}.muted{color:var(--sb-muted);font-size:.92rem;line-height:1.55}.status{font-weight:700}.question{padding:15px;background:#f6f8ff;border:1px solid #e8edfa;border-radius:12px;margin:12px 0}.error{color:#b42318}.success{color:#067647}.plan-day{margin:14px 0;padding:15px;border:1px solid var(--sb-line);border-radius:13px;background:#fff}.plan-entry{display:grid;grid-template-columns:125px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f6}.plan-entry:last-child{border-bottom:0}.kind-pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#eef2ff;color:#3653ad;font-size:.78rem;font-weight:750}.quiz-entry{background:#f2f0ff;border:1px solid #e5e0ff;border-radius:10px;padding:11px;margin:6px 0}.review-panel{margin-top:18px;padding:clamp(16px,2vw,24px);border:1px solid #dce5ff;border-radius:16px;background:#f8faff}.commitment-row{display:grid;grid-template-columns:1fr 1fr 1fr 2fr 1fr auto;gap:8px;align-items:center;margin:10px 0;padding:12px;background:#fff;border:1px solid var(--sb-line);border-radius:12px}.review-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.task-check{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.task-check input{margin-top:4px}.completed-task .task-title{text-decoration:line-through;color:#687083}.task-actions{margin-top:7px}.completed-label{font-size:.82rem;color:var(--sb-green);font-weight:700}.schedule-main h1{margin-bottom:8px}
+.week-view-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}.week-view-tab{border:1px solid #dce3f1;background:#fff;color:#43516b;border-radius:11px;padding:11px 15px;font-weight:750;cursor:pointer}.week-view-tab.active{background:var(--sb-blue);color:#fff;border-color:var(--sb-blue);box-shadow:0 5px 12px rgba(49,95,232,.15)}.week-grid-wrap{overflow:auto;border:1px solid var(--sb-line);border-radius:14px;background:#fff}.week-grid{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;table-layout:fixed}.week-grid th{position:sticky;top:0;background:#f0f4ff;color:#35446a;padding:13px 10px;text-align:left;border-bottom:1px solid var(--sb-line);border-right:1px solid var(--sb-line);font-size:.84rem}.week-grid th:first-child{width:88px}.week-grid td{vertical-align:top;padding:8px;border-bottom:1px solid #edf0f6;border-right:1px solid #edf0f6;height:68px}.week-grid td:first-child{background:#f8faff;color:#66738b;font-size:.8rem;font-weight:800}.week-grid th:last-child,.week-grid td:last-child{border-right:0}.week-grid tr:last-child td{border-bottom:0}.week-cell-task{border-radius:10px;padding:9px;margin:0 0 7px;font-size:.82rem;overflow-wrap:anywhere}.week-cell-task strong{display:block;font-size:.82rem;margin-bottom:4px}.week-cell-task label{display:flex;gap:6px;align-items:flex-start;margin-top:8px;font-size:.78rem;cursor:pointer}.week-cell-task input{margin-top:3px;accent-color:var(--sb-blue)}.week-cell-task.completed-task{opacity:.72}.week-cell-task.completed-task strong{text-decoration:line-through}.task-class{background:#eaf2ff;border-left:3px solid #3981e5;color:#174a91}.task-study,.task-revision{background:#e7f8ef;border-left:3px solid #28a36a;color:#176341}.task-assignment,.task-homework{background:#fff3e3;border-left:3px solid #e99a37;color:#8a4b0a}.task-quiz{background:#f2edff;border-left:3px solid #8b5cf6;color:#5b21b6}.task-break,.task-meal,.task-exercise,.task-hobby,.task-free{background:#f1f4f8;border-left:3px solid #a5adbd;color:#424b5b}.task-commitment{background:#e7f8f8;border-left:3px solid #199da8;color:#155e63}.rescheduled-table{width:100%;border-collapse:collapse;min-width:600px}.rescheduled-table th,.rescheduled-table td{padding:13px;text-align:left;border-bottom:1px solid #edf0f6}.rescheduled-table th{background:#f0f4ff;color:#35446a}.rescheduled-table-wrap{overflow:auto;border:1px solid var(--sb-line);border-radius:13px;background:#fff}.progress-track{height:9px;border-radius:99px;background:#e9edf6;overflow:hidden;margin:10px 0 18px}.progress-fill{height:100%;background:linear-gradient(90deg,#27a36a,#55c58b);border-radius:99px;transition:width .3s}.sidebar{box-shadow:4px 0 24px rgba(25,45,90,.04)}.sidebar .nav-item.active{border-radius:10px}.schedule-card[hidden],section[hidden]{display:none!important}
+@media(max-width:850px){.commitment-row{grid-template-columns:1fr 1fr}.commitment-row .commitment-activity{grid-column:1/-1}.schedule-main{padding:22px 18px 40px}}@media(max-width:650px){.schedule-grid{grid-template-columns:1fr}.wide{grid-column:auto}.commitment-row{grid-template-columns:1fr}.commitment-row .commitment-activity{grid-column:auto}.plan-entry{grid-template-columns:1fr}.week-grid{min-width:820px}.week-view-tab{flex:1}.dashboard-hero{border-radius:18px;padding:24px 20px}.hero-actions{display:grid;grid-template-columns:1fr 1fr}.hero-link{justify-content:center;text-align:center;padding:10px 8px;font-size:.82rem}.dashboard-section-heading{align-items:start;flex-direction:column}}
+
+/* Analytics dashboard inspired by the second reference image */
+.scheduler-analytics{margin:0 0 26px}
+.scheduler-filterbar{display:flex;align-items:end;justify-content:space-between;gap:18px;background:#173f8b;color:#fff;border-radius:15px 15px 0 0;padding:19px 22px}
+.scheduler-filterbar h2{font-size:1.08rem;margin:0 0 5px;color:#fff}
+.scheduler-filterbar p{font-size:.82rem;margin:0;color:rgba(255,255,255,.78)}
+.scheduler-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scheduler-filters label{font-size:.78rem;color:#e3eaff;font-weight:700}
+.scheduler-filters select,.scheduler-filters input{border:1px solid #d8e1f3;border-radius:8px;background:#fff;color:#26344e;padding:9px 11px;font:inherit;font-size:.82rem;min-width:125px}
+.scheduler-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px;background:#edf3fc;border:1px solid #e0e8f5;border-top:0}
+.scheduler-kpi{padding:14px 16px;border-radius:11px;background:#fff;border:1px solid #e6ebf4;min-width:0}
+.scheduler-kpi span{display:block;font-size:.75rem;color:#64728a;font-weight:700}
+.scheduler-kpi strong{display:block;font-size:1.65rem;line-height:1.2;color:#183e83;margin:7px 0 4px}
+.scheduler-kpi small{font-size:.7rem;color:#8b96a9}
+.scheduler-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:12px;margin-top:12px}
+.scheduler-panel{background:#fff;border:1px solid #e3e9f2;border-radius:13px;padding:16px;min-width:0;box-shadow:0 5px 18px rgba(30,54,95,.045)}
+.scheduler-panel-heading{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:14px}
+.scheduler-panel-heading h3{font-size:.94rem;color:#273650;margin:0 0 4px}
+.scheduler-panel-heading p{font-size:.74rem;color:#8994a6;margin:0}
+.scheduler-live-dot{font-size:.68rem;color:#16816c;white-space:nowrap}
+.scheduler-table-wrap{overflow-x:auto}
+.scheduler-table{width:100%;border-collapse:collapse;min-width:570px;font-size:.76rem}
+.scheduler-table th{text-align:left;background:#f3f6fb;color:#53617a;padding:10px 9px;font-size:.69rem;white-space:nowrap}
+.scheduler-table td{padding:11px 9px;border-bottom:1px solid #edf0f5;color:#48556c}
+.scheduler-table tbody tr:last-child td{border-bottom:0}
+.scheduler-table .scheduler-empty{text-align:center;color:#8792a4;padding:22px}
+.scheduler-status{display:inline-block;padding:4px 8px;border-radius:20px;font-size:.67rem;font-weight:750;background:#edf2fa;color:#53617a;white-space:nowrap}
+.scheduler-status.generated,.scheduler-status.active{background:#e4f6ed;color:#16805c}
+.scheduler-status.pending,.scheduler-status.scheduled{background:#fff3df;color:#a66a12}
+.scheduler-status.failed,.scheduler-status.error{background:#ffeded;color:#b54747}
+.scheduler-open-quiz{border:0;border-radius:7px;padding:6px 9px;background:#eaf0ff;color:#234eaa;font-weight:700;cursor:pointer}
+.scheduler-week-chart{height:190px;display:flex;align-items:end;justify-content:space-around;gap:9px;padding:15px 4px 0;border-bottom:1px solid #e9edf4}
+.scheduler-day-column{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0}
+.scheduler-day-bar-track{height:145px;width:100%;max-width:28px;display:flex;align-items:end;background:#f0f3f8;border-radius:6px 6px 0 0;overflow:hidden}
+.scheduler-day-bar{width:100%;min-height:2px;background:linear-gradient(180deg,#4387e8,#2052a7);border-radius:6px 6px 0 0}
+.scheduler-day-count{font-size:.68rem;color:#60708a}
+.scheduler-day-label{font-size:.65rem;color:#758198}
+.scheduler-chart-legend{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:.7rem;color:#78869b}
+.scheduler-chart-legend span{width:8px;height:8px;border-radius:2px;background:#2f69c2}
+@media(max-width:900px){.scheduler-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.scheduler-dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.scheduler-filterbar{align-items:start;flex-direction:column}.scheduler-filters{width:100%}.scheduler-filters input{flex:1;min-width:0}.scheduler-kpis{padding:10px;gap:8px}.scheduler-kpi{padding:12px}.scheduler-kpi strong{font-size:1.4rem}}
+
+
+/* Click-to-open scheduler tabs: only the selected content panel is visible. */
+.schedule-main{height:100vh;min-height:100vh;overflow-y:auto;overflow-x:hidden;padding-bottom:24px;}
+.scheduler-tabs{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 17px;padding:8px;background:#fff;border:1px solid #e3e9f2;border-radius:12px;box-shadow:0 3px 12px rgba(30,54,95,.04);position:sticky;top:0;z-index:20;}
+.scheduler-tab{appearance:none;border:0;background:transparent;color:#65728a;padding:10px 15px;border-radius:8px;font:inherit;font-size:.84rem;font-weight:750;cursor:pointer;transition:background .15s,color .15s;}
+.scheduler-tab:hover{background:#eef3fc;color:#234eaa;}
+.scheduler-tab.active{background:#17458f;color:#fff;box-shadow:0 3px 8px rgba(23,69,143,.18);}
+.scheduler-tab-panel{display:block;min-width:0;animation:schedulerPanelIn .16s ease-out;}
+.scheduler-tab-panel[hidden]{display:none!important;}
+.scheduler-tab-panel>.scheduler-analytics{margin-top:0;}
+.scheduler-tab-panel .schedule-card{margin-top:0;}
+@keyframes schedulerPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:650px){.scheduler-tabs{gap:5px}.scheduler-tab{flex:1 1 auto;padding:9px 10px;font-size:.76rem}.schedule-main{padding-left:12px;padding-right:12px}}
+
+/* Compact day-by-day study planner accordion */
+.planner-days{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0 8px}
+.planner-day{border:1px solid #dce7e4;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(35,75,70,.035)}
+.planner-day[open]{border-color:#8fc9bb;box-shadow:0 5px 16px rgba(35,110,94,.08)}
+.planner-day-summary{display:grid;grid-template-columns:minmax(105px, .7fr) minmax(0,2fr) auto auto 18px;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:12px 15px;min-height:48px;background:#f1f7f5;color:#264e49}
+.planner-day-summary::-webkit-details-marker{display:none}
+.planner-day[open]>.planner-day-summary{background:#e7f3ef;border-bottom:1px solid #d5e8e1}
+.planner-day-name{font-weight:800;color:#24594f}
+.planner-day-preview{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#607b75;font-size:.84rem}
+.planner-day-count,.planner-day-progress{font-size:.76rem;font-weight:700;color:#52756c;background:#fff;border:1px solid #dceae5;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.planner-day-chevron{font-size:1.2rem;color:#397b6d;transition:transform .18s ease;text-align:center}
+.planner-day[open] .planner-day-chevron{transform:rotate(180deg)}
+.planner-day-content{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:13px;background:#fff}
+.planner-day-content .week-cell-task{margin:0;min-height:0}
+.day-empty{grid-column:1/-1;margin:4px 2px;color:#899790;font-size:.88rem}
+@media(max-width:700px){.planner-day-summary{grid-template-columns:1fr auto 18px;gap:7px;padding:11px 12px}.planner-day-preview{grid-column:1/2;grid-row:2}.planner-day-count{grid-column:2;grid-row:1}.planner-day-progress{grid-column:2;grid-row:2}.planner-day-chevron{grid-column:3;grid-row:1/3}.planner-day-content{grid-template-columns:1fr}}
+
+</style></head>
+
+
+
+
+
+
+
+<body>
+
+<div id="studybot-user" data-username="{{ session.get('display_name', session.get('username', session.get('account_name', ''))) }}" data-profile-id="{{ session.get('profile_id', '') }}" style="display:none"></div>
+
+<div class="app">
+
+  <aside class="sidebar">
+
+      <div class="brand">
+
+        <div class="brand-icon">S</div>
+
+        <div class="brand-text"><div class="brand-name">StudyBot</div><div class="brand-subtitle">Your study companion</div></div>
+
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+
+        <a class="nav-item" href="/"><span class="nav-icon">📚</span><span>My Chats</span></a>
+
+        <details class="study-tools-group" open>
+
+          <summary class="nav-item study-tools-summary"><span class="nav-icon">🎓</span><span>Study Tools</span><span class="study-tools-chevron" aria-hidden="true">⌄</span></summary>
+
+          <div class="study-tools-submenu">
+
+            <a class="nav-item study-tools-link" href="/quiz" ><span class="nav-icon">📝</span><span>Quizzes</span></a>
+
+            <a class="nav-item study-tools-link active" href="/quiz-schedule" aria-current="page" ><span class="nav-icon">🗓️</span><span>Weekly Quiz Scheduler</span></a>
+
+            <a class="nav-item study-tools-link" href="/paper-generator"><span class="nav-icon">📄</span><span>Paper Generator</span></a>
+
+          </div>
+
+        </details>
+
+        <a class="nav-item" href="/week-report"><span class="nav-icon">📊</span><span>Week Report</span></a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <a class="settings" href="/settings"><span class="nav-icon">⚙️</span><span>Settings</span></a>
+
+        <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">Logout</a>
+
+      </div>
+
+    </aside>
+
+  <main class="schedule-main">
+  <section class="dashboard-hero" aria-labelledby="planner-title">
+    <p class="hero-eyebrow">STUDYBOT · YOUR LEARNING SPACE</p>
+    <h1 id="planner-title">Weekly Quiz Scheduler</h1>
+    <p>Schedule recurring quizzes, monitor your quiz activity, and organise the study tasks that support your learning.</p>
+  </section>
+  
+  <nav class="scheduler-tabs" role="tablist" aria-label="Weekly quiz scheduler sections">
+    <button type="button" class="scheduler-tab active" role="tab" id="scheduler-tab-overview" aria-controls="scheduler-panel-overview" aria-selected="true" data-scheduler-tab="overview">Overview</button>
+    <button type="button" class="scheduler-tab" role="tab" id="scheduler-tab-study" aria-controls="scheduler-panel-study" aria-selected="false" data-scheduler-tab="study">My Study Plan</button>
+    <button type="button" class="scheduler-tab" role="tab" id="scheduler-tab-manual" aria-controls="scheduler-panel-manual" aria-selected="false" data-scheduler-tab="manual">Manual Quiz</button>
+    <button type="button" class="scheduler-tab" role="tab" id="scheduler-tab-history" aria-controls="scheduler-panel-history" aria-selected="false" data-scheduler-tab="history">Quiz History</button>
+  </nav>
+
+  <section class="scheduler-tab-panel active" id="scheduler-panel-overview" role="tabpanel" aria-labelledby="scheduler-tab-overview">
+  <section class="scheduler-analytics" aria-label="Weekly quiz analytics">
+    <div class="scheduler-filterbar">
+      <div><h2>Quiz performance overview</h2><p>Track scheduled quizzes, generated sessions and your weekly practice activity.</p></div>
+      <div class="scheduler-filters">
+        <label for="scheduler-range">Date range</label>
+        <select id="scheduler-range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All activity</option></select>
+        <input id="scheduler-search" type="search" placeholder="Search topic..." aria-label="Search quiz topics">
+      </div>
+    </div>
+    <div class="scheduler-kpis">
+      <article class="scheduler-kpi"><span>Active weekly schedules</span><strong id="scheduler-active-count">—</strong><small>Recurring quizzes enabled</small></article>
+      <article class="scheduler-kpi"><span>Quiz sessions</span><strong id="scheduler-session-count">—</strong><small>In the selected period</small></article>
+      <article class="scheduler-kpi"><span>Generated quizzes</span><strong id="scheduler-generated-count">—</strong><small>Ready to open and attempt</small></article>
+      <article class="scheduler-kpi"><span>Questions scheduled</span><strong id="scheduler-question-count">—</strong><small>Across recorded quiz sessions</small></article>
+    </div>
+    <div class="scheduler-dashboard-grid">
+      <article class="scheduler-panel scheduler-table-panel">
+        <div class="scheduler-panel-heading"><div><h3>Quiz schedule activity</h3><p>Your scheduled and generated quiz sessions</p></div><span class="scheduler-live-dot">Updated from your profile</span></div>
+        <div class="scheduler-table-wrap"><table class="scheduler-table">
+          <thead><tr><th>Date / Day</th><th>Topic</th><th>Difficulty</th><th>Questions</th><th>Status</th><th></th></tr></thead>
+          <tbody id="scheduler-activity-rows"><tr><td colspan="6">Loading your quiz activity…</td></tr></tbody>
+        </table></div>
+      </article>
+      <article class="scheduler-panel scheduler-chart-panel">
+        <div class="scheduler-panel-heading"><div><h3>Quiz activity by day</h3><p>Generated quiz sessions</p></div></div>
+        <div id="scheduler-week-chart" class="scheduler-week-chart"><p class="muted">Loading activity…</p></div>
+        <div class="scheduler-chart-legend"><span></span> Quiz sessions</div>
+      </article>
+    </div>
+  </section>
+</section>
+
+  <section class="scheduler-tab-panel" id="scheduler-panel-study" role="tabpanel" aria-labelledby="scheduler-tab-study" hidden>
+<div class="dashboard-section-heading"><div><h2>My Study Plan</h2><p>Upload your real timetable first, then review your generated plan below.</p></div></div>
+  <div class="schedule-card" id="uploaded-plan-card">
+
+
+
+
+
+
+
+    <h2>1. Upload your university timetable</h2>
+
+
+
+
+
+
+
+    <p>Upload a PDF, image, Excel workbook (.xlsx), or CSV (up to 12 MB). StudyBot will first extract your fixed classes and commitments so you can review and correct them before your full weekly plan is generated.</p>
+
+
+
+
+
+
+
+    <form id="upload-plan-form" class="schedule-grid" enctype="multipart/form-data">
+
+
+
+
+
+
+
+      <div class="field wide"><label for="schedule_file">Your timetable file</label><input id="schedule_file" name="schedule_file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.csv" required></div>
+
+
+
+
+
+
+
+      <div class="wide"><button class="primary" type="submit" id="upload-plan-button">Upload and review timetable</button> <span id="upload-plan-message" role="status"></span></div>
+
+
+
+
+
+
+
+    </form>
+
+
+
+
+
+
+
+    <div id="uploaded-plan-result"></div>
+
+
+
+
+
+
+
+  </div>
+
+
+
+
+
+
+
+  </section>
+
+  <section class="scheduler-tab-panel" id="scheduler-panel-manual" role="tabpanel" aria-labelledby="scheduler-tab-manual" hidden>
+  <div class="schedule-card" id="manual-quiz-card">
+    <h2>Create a manual quiz</h2>
+    <p class="muted">Only quizzes you create yourself appear here. Choose a topic, difficulty, number of questions and an optional date and time.</p>
+    <form id="manual-quiz-form" class="schedule-grid">
+      <div class="field wide"><label for="manual-topic">Topic</label><input id="manual-topic" maxlength="200" required placeholder="e.g. Engineering Mathematics & Control"></div>
+      <div class="field"><label for="manual-difficulty">Difficulty</label><select id="manual-difficulty"><option>Basic</option><option>Intermediate</option><option>Hard I</option><option>Hard II</option><option>Hard III</option></select></div>
+      <div class="field"><label for="manual-question-count">Number of questions</label><select id="manual-question-count"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></div>
+      <div class="field"><label for="manual-date">Date (optional)</label><input id="manual-date" type="date"></div>
+      <div class="field"><label for="manual-time">Time (optional)</label><input id="manual-time" type="time"></div>
+      <div class="wide"><button class="primary" id="manual-generate-button" type="submit">Generate manual quiz</button> <span id="manual-quiz-message" role="status"></span></div>
+    </form>
+    <div class="dashboard-section-heading"><div><h3>Your manually created quizzes</h3><p>AI-generated and recurring study-plan quizzes are not listed here.</p></div></div>
+    <div id="manual-quiz-list"><p class="muted">Loading your manual quizzes…</p></div>
+  </div>
+</section>
+
+<section class="scheduler-tab-panel" id="scheduler-panel-history" role="tabpanel" aria-labelledby="scheduler-tab-history" hidden>
+  <div class="schedule-card" id="quiz-history-card">
+    <h2>Quiz History</h2>
+    <p class="muted">A combined list of recurring quiz sessions from your study plan and manual quizzes that have a scheduled date.</p>
+    <div class="rescheduled-table-wrap" id="quiz-history-table-wrap"><p class="muted">Loading quiz history…</p></div>
+  </div>
+  <div id="runs" hidden></div>
+  <div class="schedule-card" id="quiz-view" hidden><h2 id="quiz-title">Scheduled quiz</h2><div id="quiz-content"></div></div>
+</section>
+
+
+
+
+
+
+
+</div>
+
+
+
+
+
+
+
+<script>
+
+
+
+
+
+
+
+const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+
+
+
+
+
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+
+
+
+
+
+async function api(url,opts={}){
+
+
+
+  const headers = new Headers(opts.headers || {});
+
+
+
+  if (opts.body && !(opts.body instanceof FormData) && !headers.has('Content-Type')) {
+
+
+
+    headers.set('Content-Type','application/json');
+
+
+
+  }
+
+
+
+  const r = await fetch(url,{...opts,headers});
+
+
+
+  const text = await r.text();
+
+
+
+  let data = {};
+
+
+
+  try { data = text ? JSON.parse(text) : {}; }
+
+
+
+  catch { throw new Error(`Server returned a non-JSON response (${r.status}). Check the Flask terminal for the real error.`); }
+
+
+
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+
+
+
+  return data;
+
+
+
+}
+
+
+
+
+
+
+
+async function loadSchedules(){
+  const items=await api('/api/weekly-schedules');
+  await loadQuizHistoryTable();
+  return items;
+}
+
+
+
+
+
+
+
+async function loadManualQuizzes(){
+  const el=document.getElementById('manual-quiz-list');if(!el)return;
+  const items=await api('/api/manual-quizzes');
+  if(!items.length){el.innerHTML='<p class="muted">You have not created any manual quizzes yet.</p>';return;}
+  el.innerHTML=items.map(q=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f6"><div><strong>${esc(q.topic)}</strong><div class="muted">${esc(q.difficulty)} · ${q.question_count} questions · ${esc(q.scheduled_date||'No date selected')} ${esc(q.scheduled_time||'')}</div><span class="kind-pill">${esc(q.status)}</span></div><a class="small-btn" href="/manual-quiz/${q.id}">Open</a></div>`).join('');
+}
+
+async function createManualQuiz(event){
+  event.preventDefault();
+  const message=document.getElementById('manual-quiz-message');
+  const button=document.getElementById('manual-generate-button');
+  message.className='';message.textContent='Generating your manual quiz…';button.disabled=true;
+  try{
+    const data=await api('/api/manual-quizzes',{method:'POST',body:JSON.stringify({
+      topic:document.getElementById('manual-topic').value.trim(),
+      difficulty:document.getElementById('manual-difficulty').value,
+      question_count:Number(document.getElementById('manual-question-count').value),
+      scheduled_date:document.getElementById('manual-date').value,
+      scheduled_time:document.getElementById('manual-time').value
+    })});
+    message.className='success';message.textContent='Your manual quiz has been generated and saved.';
+    await loadManualQuizzes();await loadQuizHistoryTable();
+    if(data.open_url)window.location.href=data.open_url;
+  }catch(error){message.className='error';message.textContent=error.message;}
+  finally{button.disabled=false;}
+}
+
+async function loadQuizHistoryTable(){
+  const wrap=document.getElementById('quiz-history-table-wrap');if(!wrap)return;
+  const [recurring,manual]=await Promise.all([api('/api/weekly-schedules'),api('/api/manual-quizzes')]);
+  const rows=[];
+  recurring.forEach(item=>{
+    const date=item.next_run_at?new Date(item.next_run_at):null;
+    const dateLabel=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'2-digit',year:'numeric'}):'—';
+    rows.push({date:dateLabel,sortDate:date?date.getTime():0,topic:item.topic,source:'Recurring schedule',difficulty:item.difficulty,count:item.question_count,status:item.active?'Active':'Paused',action:`<button class="small-btn" type="button" onclick="toggleSchedule(${item.id},${item.active?0:1})">${item.active?'Pause':'Resume'}</button>`});
+  });
+  manual.filter(item=>item.scheduled_date).forEach(item=>{
+    const date=new Date(item.scheduled_date+'T00:00:00');
+    const dateLabel=(!Number.isNaN(date.getTime())?date.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'2-digit',year:'numeric'}):item.scheduled_date)+(item.scheduled_time?' · '+item.scheduled_time:'');
+    rows.push({date:dateLabel,sortDate:date.getTime(),topic:item.topic,source:'Manual quiz',difficulty:item.difficulty,count:item.question_count,status:item.status,action:`<a class="small-btn" href="/manual-quiz/${item.id}">Open</a>`});
+  });
+  rows.sort((a,b)=>a.sortDate-b.sortDate);
+  if(!rows.length){wrap.innerHTML='<p class="muted">No quiz sessions have been scheduled yet.</p>';return;}
+  wrap.innerHTML=`<table class="rescheduled-table"><thead><tr><th>Date / Day</th><th>Topic</th><th>Difficulty</th><th>Questions</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map(item=>`<tr><td>${esc(item.date)}</td><td><strong>${esc(item.topic)}</strong><small class="muted" style="display:block">${esc(item.source)}</small></td><td>${esc(item.difficulty)}</td><td>${esc(item.count)}</td><td><span class="kind-pill">${esc(item.status)}</span></td><td>${item.action}</td></tr>`).join('')}</tbody></table>`;
+}
+
+async function loadRuns(){const items=await api('/api/weekly-quiz-runs');const el=document.getElementById('runs');if(!items.length){el.innerHTML='<p class="muted">No scheduled quizzes have run yet. Your first quiz will appear here.</p>';return;}el.innerHTML=items.map(r=>`<div class="item"><strong>${esc(r.topic)}</strong> · ${esc(r.status)}<p class="muted">Scheduled for ${esc(r.scheduled_for)} · ${esc(r.message||'')}</p>${r.status==='generated'?`<button class="small-btn" onclick="viewQuiz(${r.id})">Open quiz</button>`:''}</div>`).join('');}
+
+
+
+
+
+
+
+async function toggleSchedule(id,active){try{await api('/api/weekly-schedules/'+id,{method:'PATCH',body:JSON.stringify({active})});await loadSchedules();await refreshSchedulerDashboard();}catch(e){alert(e.message)}}
+
+
+
+
+
+
+
+async function deleteSchedule(id){if(!confirm('Stop this weekly schedule? Past generated quizzes will be kept.'))return;try{await api('/api/weekly-schedules/'+id,{method:'DELETE'});await loadSchedules();await refreshSchedulerDashboard();}catch(e){alert(e.message)}}
+
+
+
+
+
+
+
+async function viewQuiz(id){try{setSchedulerTab('history');const r=await api('/api/weekly-quiz-runs/'+id);document.getElementById('quiz-view').hidden=false;document.getElementById('quiz-title').textContent=`${r.topic} — scheduled quiz`;const qs=r.questions||[];document.getElementById('quiz-content').innerHTML=qs.map((q,i)=>`<div class="question"><strong>${i+1}. ${esc(q.question||q.text||'Question')}</strong>${q.options?`<div class="options">${q.options.map((o,j)=>`<div>${esc(typeof o==='string'?o:(o.label||o.text||o.value||''))}</div>`).join('')}</div>`:''}${q.answer||q.correct_answer?`<p><strong>Answer:</strong> ${esc(q.answer||q.correct_answer)}</p>`:''}</div>`).join('')||'<p>No questions were saved for this run.</p>';document.getElementById('quiz-view').scrollIntoView({behavior:'smooth'});}catch(e){alert(e.message)}}
+
+
+
+
+
+
+
+function isTrackable(item){return ['study','revision','quiz','assignment','homework'].includes(item.kind);}
+
+function openPlanQuiz(taskId){window.location.href='/study-plan/quiz/'+encodeURIComponent(taskId);}
+
+
+
+function renderDetectedCommitments(data){
+
+ const target=document.getElementById('uploaded-plan-result');
+
+ const rows=(data.commitments||[]).map(item=>commitmentRow(item)).join('');
+
+ target.innerHTML=`<div class="review-panel"><h3>2. Review your detected classes and commitments</h3><p class="muted">Check every day and time. You can edit entries, remove mistakes, or add a commitment StudyBot missed. Nothing is saved as your final plan until you confirm below.</p><p><strong>File:</strong> ${esc(data.source_filename||'uploaded timetable')}</p><p>${esc(data.source_summary||'')}</p>${(data.notes||[]).length?`<p class="muted"><strong>Things to check:</strong> ${(data.notes||[]).map(esc).join(' · ')}</p>`:''}<div id="commitment-rows">${rows||'<p class="muted">No commitments were confidently detected. Add your fixed classes and commitments below, or continue with an empty list if your timetable has no fixed events.</p>'}</div><div class="review-actions"><button type="button" class="small-btn" onclick="addDetectedCommitment()">＋ Add class / commitment</button><button type="button" class="primary" id="confirm-plan-button" onclick="confirmStudyPlan(${Number(data.draft_id)})">Confirm and generate my weekly plan</button></div><p id="confirm-plan-message" role="status"></p></div>`;
+
+}
+
+
+
+function commitmentRow(item={}){
+
+ const day=item.day||'Monday',start=item.start||'09:00',end=item.end||'10:00',activity=item.activity||'',kind=item.kind||'class';
+
+ return `<div class="commitment-row"><select class="commitment-day" aria-label="Day">${weekdays.map(d=>`<option ${d===day?'selected':''}>${d}</option>`).join('')}</select><input class="commitment-start" type="time" aria-label="Start time" value="${esc(start)}" required><input class="commitment-end" type="time" aria-label="End time" value="${esc(end)}" required><input class="commitment-activity" type="text" aria-label="Class or commitment name" placeholder="Class / commitment name" value="${esc(activity)}" maxlength="200" required><select class="commitment-kind" aria-label="Type"><option value="class" ${kind==='class'?'selected':''}>Class</option><option value="commitment" ${kind==='commitment'?'selected':''}>Other commitment</option></select><button type="button" class="small-btn" onclick="this.closest('.commitment-row').remove()" aria-label="Remove commitment">Remove</button></div>`;
+
+}
+
+
+
+function addDetectedCommitment(){document.getElementById('commitment-rows').insertAdjacentHTML('beforeend',commitmentRow({day:'Monday',start:'09:00',end:'10:00',activity:'',kind:'class'}));}
+
+
+
+async function confirmStudyPlan(draftId){
+
+ const msg=document.getElementById('confirm-plan-message'),btn=document.getElementById('confirm-plan-button');
+
+ const commitments=[...document.querySelectorAll('.commitment-row')].map(row=>({day:row.querySelector('.commitment-day').value,start:row.querySelector('.commitment-start').value,end:row.querySelector('.commitment-end').value,activity:row.querySelector('.commitment-activity').value.trim(),kind:row.querySelector('.commitment-kind').value}));
+
+ for(const item of commitments){if(!item.start||!item.end||item.start>=item.end||!item.activity){msg.className='error';msg.textContent='Please check each entry: add a name and make sure the end time is later than the start time.';return;}}
+
+ msg.className='';msg.textContent='Creating your balanced weekly plan…';btn.disabled=true;
+
+ try{const data=await api('/api/confirm-study-plan',{method:'POST',body:JSON.stringify({draft_id:draftId,commitments})});const uploadMsg=document.getElementById('upload-plan-message');uploadMsg.className='success';uploadMsg.textContent=`Your weekly study plan is saved. ${data.created_quiz_schedules||0} quiz session(s) were also added to weekly quiz reminders.`;renderUploadedPlan(data);await loadSchedules();}
+
+ catch(e){msg.className='error';msg.textContent=e.message;btn.disabled=false;}
+
+}
+
+
+
+function renderUploadedPlan(data){
+  const target=document.getElementById('uploaded-plan-result');
+  if(!data||!data.plan){target.innerHTML='';return;}
+  const plan=data.plan;
+  const order=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const entries=(plan.weekly_plan||[]).slice().sort((a,b)=>
+    order.indexOf(a.day)-order.indexOf(b.day)||String(a.start||'').localeCompare(String(b.start||'')));
+  const tasks=entries.filter(isTrackable);
+  const done=tasks.filter(item=>item.completed).length;
+  const progress=tasks.length?Math.round(done/tasks.length*100):0;
+  const times=[...new Set(entries.map(item=>item.start).filter(Boolean))].sort();
+  const typeClass=kind=>'task-'+String(kind||'study').toLowerCase().replace(/[^a-z-]/g,'');
+  const taskCard=item=>{
+    const trackable=isTrackable(item);
+    const title=`${item.start||''}–${item.end||''} ${item.activity||''}`;
+    return `<div class="week-cell-task ${typeClass(item.kind)} ${item.completed?'completed-task':''}" title="${esc(title)}">
+      <strong>${esc(item.start||'')}–${esc(item.end||'')}</strong>
+      <span>${esc(item.activity||'Activity')}</span>
+      ${item.kind==='quiz'?`<div class="task-actions"><button type="button" class="small-btn" onclick="openPlanQuiz('${esc(item.id)}')">Open quiz</button></div>`:''}
+      ${item.rescheduled?'<div><small>↪ Rescheduled</small></div>':''}
+      ${trackable?`<label><input type="checkbox" ${item.completed?'checked':''} onchange="setTaskCompletion('${esc(item.id)}',this.checked)"><span>${item.completed?'Completed':'Mark complete'}</span></label>`:''}
+      ${trackable&&!item.completed?`<button type="button" class="small-btn" onclick="rescheduleTask('${esc(item.id)}')">Reschedule</button>`:''}
+    </div>`;
+  };
+  const dayPanels=order.map((day,index)=>{
+    const dayItems=entries.filter(item=>item.day===day).sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')));
+    const dayTasks=dayItems.filter(isTrackable);
+    const dayDone=dayTasks.filter(item=>item.completed).length;
+    const firstItem=dayItems[0];
+    const preview=firstItem?`${firstItem.start||''} · ${firstItem.activity||'Scheduled activity'}`:'No activities planned';
+    const contents=dayItems.length?dayItems.map(taskCard).join(''):'<p class="day-empty">Nothing planned for this day yet.</p>';
+    return `<details class="planner-day" ${index===0&&dayItems.length?'open':''}>
+      <summary class="planner-day-summary">
+        <span class="planner-day-name">${day}</span>
+        <span class="planner-day-preview">${esc(preview)}</span>
+        <span class="planner-day-count">${dayItems.length} ${dayItems.length===1?'activity':'activities'}</span>
+        <span class="planner-day-progress">${dayDone}/${dayTasks.length} done</span>
+        <span class="planner-day-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="planner-day-content">${contents}</div>
+    </details>`;
+  }).join('');
+  const rescheduled=entries.filter(item=>item.rescheduled);
+  const rescheduledContent=rescheduled.length?`<div class="rescheduled-table-wrap"><table class="rescheduled-table">
+    <thead><tr><th>Task</th><th>New day</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${rescheduled.map(item=>`<tr><td>${esc(item.activity)}</td><td>${esc(item.day)}</td><td>${esc(item.start)}–${esc(item.end)}</td><td>${item.completed?'Completed':'Pending'}</td><td>${!item.completed?`<button type="button" class="small-btn" onclick="rescheduleTask('${esc(item.id)}')">Find another time</button>`:'—'}</td></tr>`).join('')}</tbody>
+  </table></div>`:'<div class="question"><strong>No rescheduled tasks yet.</strong><p class="muted">If you cannot finish a study task, choose “Reschedule” in the weekly timetable. It will appear here with its new time.</p></div>';
+  target.innerHTML=`<div class="review-panel schedule-card" id="weekly-plan-card">
+    <h3>Your weekly study plan</h3>
+    <p class="muted">Based on: ${esc(data.source_filename||'uploaded timetable')} · Saved to this profile</p>
+    <p>${esc(plan.source_summary||'')}</p>
+    <div><strong>Task progress:</strong> ${done} of ${tasks.length} study tasks completed (${progress}%)</div>
+    <div class="progress-track" aria-label="Task completion progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+    ${(plan.notes||[]).length?`<p class="muted"><strong>Notes:</strong> ${(plan.notes||[]).map(esc).join(' · ')}</p>`:''}
+    <div class="week-view-tabs" role="tablist" aria-label="Study planner views">
+      <button type="button" class="week-view-tab active" id="weekly-grid-tab" role="tab" aria-selected="true" onclick="showPlannerTab('weekly')">📅 Weekly timetable</button>
+      <button type="button" class="week-view-tab" id="rescheduled-tab" role="tab" aria-selected="false" onclick="showPlannerTab('rescheduled')">↪ Rescheduled tasks (${rescheduled.length})</button>
+    </div>
+    <section id="weekly-grid-panel">
+      <p class="muted">Choose a day to view its timetable. Your uploaded classes remain fixed; coloured cards show study tasks, assignments, quizzes and breaks.</p>
+      <div class="planner-days">${dayPanels}</div>
+    </section>
+    <section id="rescheduled-panel" hidden>
+      <p class="muted">Tasks moved from their original slot are listed here with their updated day and time.</p>
+      ${rescheduledContent}
+    </section>
+    <p class="muted">Your task checkmarks are saved to this profile and will remain after refreshing the page.</p>
+  </div>`;
+}
+function showPlannerTab(tab){
+  const weekly=tab==='weekly';
+  document.getElementById('weekly-grid-panel').hidden=!weekly;
+  document.getElementById('rescheduled-panel').hidden=weekly;
+  document.getElementById('weekly-grid-tab').classList.toggle('active',weekly);
+  document.getElementById('rescheduled-tab').classList.toggle('active',!weekly);
+  document.getElementById('weekly-grid-tab').setAttribute('aria-selected',String(weekly));
+  document.getElementById('rescheduled-tab').setAttribute('aria-selected',String(!weekly));
+}
+
+async function setTaskCompletion(taskId,completed){try{await api('/api/uploaded-study-plan/tasks/'+encodeURIComponent(taskId),{method:'PATCH',body:JSON.stringify({completed})});await document.querySelector('a[href="#weekly-plan-card"]')?.addEventListener('click',e=>{if(!document.getElementById('weekly-plan-card')){e.preventDefault();document.getElementById('uploaded-plan-card')?.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('upload-plan-message')?.focus?.();}});
+
+loadUploadedPlan();}catch(e){alert(e.message);await loadUploadedPlan();}}
+
+
+
+async function rescheduleTask(taskId){if(!confirm('Find the next available time for this unfinished task?'))return;try{const result=await api('/api/uploaded-study-plan/tasks/'+encodeURIComponent(taskId)+'/reschedule',{method:'POST',body:JSON.stringify({})});await loadUploadedPlan();showPlannerTab('rescheduled');const msg=document.getElementById('upload-plan-message');msg.className='success';msg.textContent=`Task rescheduled to ${result.new_day}, ${result.start}–${result.end}.`;document.getElementById('uploaded-plan-card').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){alert(e.message);}}
+
+
+
+async function loadUploadedPlan(){try{const data=await api('/api/uploaded-study-plan');renderUploadedPlan(data);}catch(e){document.getElementById('uploaded-plan-result').textContent=e.message;}}
+
+
+
+document.getElementById('upload-plan-form').addEventListener('submit',async e=>{
+
+ e.preventDefault();const msg=document.getElementById('upload-plan-message'),btn=document.getElementById('upload-plan-button');msg.className='';msg.textContent='Reading your timetable and detecting fixed commitments…';btn.disabled=true;
+
+ try{const fd=new FormData(e.target);const response=await fetch('/api/uploaded-study-plan',{method:'POST',body:fd});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not read the timetable.');msg.className='success';msg.textContent='Review the detected classes and commitments below before generating your plan.';renderDetectedCommitments(data);e.target.reset();}
+
+ catch(err){msg.className='error';msg.textContent=err.message;}
+
+ finally{btn.disabled=false;}
+
+});
+
+
+
+loadUploadedPlan();
+
+
+
+
+
+
+
+document.getElementById('manual-quiz-form').addEventListener('submit',createManualQuiz);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let seenRuns=new Set();
+
+
+
+let notificationsReady=false;
+
+
+
+async function checkNewRuns(){
+
+
+
+  try {
+
+
+
+    const items=await api('/api/weekly-quiz-runs');
+
+
+
+    for(const r of items){
+
+
+
+      if(!seenRuns.has(r.id)){
+
+
+
+        seenRuns.add(r.id);
+
+
+
+        if(notificationsReady && r.status==='generated' && 'Notification' in window && Notification.permission==='granted'){
+
+
+
+          new Notification('StudyBot quiz is ready',{body:`Your weekly quiz on ${r.topic} has been generated.`});
+
+
+
+        }
+
+
+
+      }
+
+
+
+    }
+
+
+
+    notificationsReady=true;
+
+
+
+    await loadRuns();
+
+
+
+  } catch(e) {
+
+
+
+    const el=document.getElementById('runs');
+
+
+
+    if(el && el.textContent.startsWith('Loading')) el.textContent=e.message;
+
+
+
+  }
+
+
+
+}
+
+
+
+
+
+
+
+loadSchedules().catch(()=>{});checkNewRuns().catch(e=>{const runs=document.getElementById('runs');if(runs)runs.textContent=e.message;});setInterval(checkNewRuns,30000);
+
+
+
+
+
+
+
+
+// =====================================================
+// QUIZ SCHEDULER ANALYTICS DASHBOARD
+// =====================================================
+let schedulerSchedules = [];
+let schedulerRuns = [];
+
+function schedulerDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"});
+}
+
+function schedulerStatus(status) {
+  const safe = String(status || "scheduled").toLowerCase();
+  const label = safe.charAt(0).toUpperCase() + safe.slice(1);
+  return `<span class="scheduler-status ${esc(safe)}">${esc(label)}</span>`;
+}
+
+function schedulerFilteredRuns() {
+  const range = document.getElementById("scheduler-range")?.value || "7";
+  const search = (document.getElementById("scheduler-search")?.value || "").trim().toLowerCase();
+  const cutoff = range === "all" ? null : Date.now() - Number(range) * 86400000;
+  return schedulerRuns.filter(run => {
+    const date = new Date(run.scheduled_for || run.created_at || 0).getTime();
+    const inRange = cutoff === null || (Number.isFinite(date) && date >= cutoff);
+    return inRange && (!search || String(run.topic || "").toLowerCase().includes(search));
+  });
+}
+
+function renderSchedulerDashboard() {
+  const runs = schedulerFilteredRuns();
+  const active = schedulerSchedules.filter(item => Number(item.active) === 1);
+  const generated = runs.filter(item => item.status === "generated");
+  const questionTotal = runs.reduce((sum,item) => sum + Number(item.question_count || 0),0);
+  document.getElementById("scheduler-active-count").textContent = active.length;
+  document.getElementById("scheduler-session-count").textContent = runs.length;
+  document.getElementById("scheduler-generated-count").textContent = generated.length;
+  document.getElementById("scheduler-question-count").textContent = questionTotal;
+
+  const scheduleRows = schedulerSchedules.map(item => ({
+    date:item.next_run_at, topic:item.topic, difficulty:item.difficulty,
+    question_count:item.question_count, status:Number(item.active) ? "active" : "paused",
+    runId:null, kind:"schedule"
+  }));
+  const runRows = runs.map(item => ({
+    date:item.scheduled_for || item.created_at, topic:item.topic, difficulty:item.difficulty,
+    question_count:item.question_count, status:item.status, runId:item.id, kind:"run"
+  }));
+  const allRows = [...scheduleRows,...runRows].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  const tbody = document.getElementById("scheduler-activity-rows");
+  if (!allRows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="scheduler-empty">No quiz activity yet. Add quiz sessions through your study plan or create a manual quiz.</td></tr>';
+  } else {
+    tbody.innerHTML = allRows.slice(0,30).map(item => `<tr>
+      <td>${esc(schedulerDate(item.date))}</td>
+      <td><strong>${esc(item.topic || "Untitled quiz")}</strong>${item.kind==="schedule" ? '<div style="font-size:.65rem;color:#8b96a9">Recurring schedule</div>' : ''}</td>
+      <td>${esc(item.difficulty || "—")}</td>
+      <td>${Number(item.question_count || 0)}</td>
+      <td>${schedulerStatus(item.status)}</td>
+      <td>${item.runId && item.status==="generated" ? `<button class="scheduler-open-quiz" type="button" data-open-run="${Number(item.runId)}">Open</button>` : ""}</td>
+    </tr>`).join("");
+  }
+
+  const labels = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const counts = Array(7).fill(0);
+  runs.forEach(item => {
+    const date = new Date(item.scheduled_for || item.created_at || "");
+    if (!Number.isNaN(date.getTime())) counts[date.getDay()] += 1;
+  });
+  const max = Math.max(1,...counts);
+  document.getElementById("scheduler-week-chart").innerHTML = labels.map((label,index) => {
+    const height = counts[index] ? Math.max(4,counts[index]/max*100) : 2;
+    return `<div class="scheduler-day-column"><span class="scheduler-day-count">${counts[index]}</span><div class="scheduler-day-bar-track"><div class="scheduler-day-bar" style="height:${height}%"></div></div><span class="scheduler-day-label">${label}</span></div>`;
+  }).join("");
+}
+
+async function refreshSchedulerDashboard() {
+  const [schedules,runs] = await Promise.all([
+    api("/api/weekly-schedules"),
+    api("/api/weekly-quiz-runs")
+  ]);
+  schedulerSchedules = schedules || [];
+  schedulerRuns = runs || [];
+  renderSchedulerDashboard();
+}
+
+function setSchedulerTab(name){
+  const allowed=["overview","study","manual","history"];
+  if(!allowed.includes(name))name="overview";
+  allowed.forEach(key=>{
+    const button=document.getElementById(`scheduler-tab-${key}`);
+    const panel=document.getElementById(`scheduler-panel-${key}`);
+    const active=key===name;
+    if(button){button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));button.tabIndex=active?0:-1;}
+    if(panel)panel.hidden=!active;
+  });
+  if(name==="manual")loadManualQuizzes();
+  if(name==="history"){loadQuizHistoryTable();loadRuns();}
+  if(name==="study")loadUploadedPlan();
+}
+document.querySelectorAll("[data-scheduler-tab]").forEach(button=>{
+  button.addEventListener("click",()=>setSchedulerTab(button.dataset.schedulerTab));
+  button.addEventListener("keydown",event=>{
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+    event.preventDefault();
+    const keys=["overview","study","manual","history"];
+    const current=keys.indexOf(button.dataset.schedulerTab);
+    const next=event.key==="Home"?0:event.key==="End"?keys.length-1:(current+(event.key==="ArrowRight"?1:-1)+keys.length)%keys.length;
+    const target=document.getElementById(`scheduler-tab-${keys[next]}`);
+    target?.focus();target?.click();
+  });
+});
+
+document.getElementById("scheduler-range")?.addEventListener("change",renderSchedulerDashboard);
+document.getElementById("scheduler-search")?.addEventListener("input",renderSchedulerDashboard);
+document.getElementById("scheduler-activity-rows")?.addEventListener("click",event => {
+  const button = event.target.closest("[data-open-run]");
+  if (button) viewQuiz(Number(button.dataset.openRun));
+});
+
+refreshSchedulerDashboard().catch(error=>{const target=document.getElementById('scheduler-activity-rows');if(target)target.innerHTML=`<tr><td colspan="6" class="scheduler-empty">${esc(error.message)}</td></tr>`;});
+loadQuizHistoryTable().catch(()=>{});loadManualQuizzes().catch(()=>{});loadSchedules().catch(()=>{});
+</script>
+
+
+
+
+
+
+
+  </main>
+
+</div>
+
+</body>
+
+
+
+</html>

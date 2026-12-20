@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Study Profile - StudyBot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top left, #eee8ff, transparent 35%),
+                linear-gradient(135deg, #f7f5ff, #ffffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            color: #25233a;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            padding: 38px;
+            box-shadow: 0 20px 60px rgba(65, 48, 120, 0.12);
+            border: 1px solid rgba(120, 100, 180, 0.12);
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 17px;
+            background: linear-gradient(135deg, #7c5cff, #6246d9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 25px rgba(98, 70, 217, 0.25);
+        }
+
+        .welcome {
+            font-size: 13px;
+            font-weight: 700;
+            color: #765ee8;
+            letter-spacing: 1.2px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 29px;
+            color: #211d35;
+        }
+
+        .subtitle {
+            margin: 0 0 26px;
+            color: #77738a;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #f5f2ff;
+            border: 1px solid #e5dfff;
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 24px;
+            color: #62558e;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .success-box {
+            background: #eefbf3;
+            border: 1px solid #c8efd6;
+            border-radius: 15px;
+            padding: 17px;
+            margin-bottom: 22px;
+            color: #267344;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .success-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #d8f5e2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #258044;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .success-title {
+            font-weight: 700;
+            color: #216b3d;
+            margin-bottom: 4px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #3d3852;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #ddd9e8;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #8065e8;
+            box-shadow: 0 0 0 4px rgba(128, 101, 232, 0.10);
+        }
+
+        .error {
+            background: #fff1f1;
+            border: 1px solid #ffd1d1;
+            color: #b33b3b;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        button,
+        .primary-link {
+            width: 100%;
+            border: none;
+            border-radius: 13px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, #7c5cff, #6246d9);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            box-shadow: 0 9px 22px rgba(98, 70, 217, 0.20);
+            transition: 0.2s;
+        }
+
+        button:hover,
+        .primary-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(98, 70, 217, 0.25);
+        }
+
+        .secondary-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: #6d5bc7;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .secondary-link:hover {
+            text-decoration: underline;
+        }
+
+        .another-profile {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #6d5bc7;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .another-profile:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: #aaa5b8;
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e8e5ef;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 11px;
+            color: #a09bab;
+        }
+
+        @media (max-width: 520px) {
+            .card {
+                padding: 28px 22px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="logo">S</div>
+
+        {% if success %}
+
+            <div class="welcome">STUDYBOT</div>
+
+            <h1>Profile Created!</h1>
+
+            <p class="subtitle">
+                Your study profile has been successfully added to this account.
+            </p>
+
+            <div class="success-box">
+
+                <div class="success-icon">✓</div>
+
+                <div class="success-title">
+                    {{ created_username }}
+                </div>
+
+                This profile is now ready to use.
+            </div>
+
+            <a
+                href="{{ url_for('study_setup', profile_id=created_profile_id) }}"
+                class="primary-link"
+            >
+                Set up personalised study plan
+            </a>
+
+            <a
+                href="{{ url_for('create_profile') }}"
+                class="another-profile"
+            >
+                + Create another study profile
+            </a>
+
+            <div class="divider">
+                OR
+            </div>
+
+            <a
+                href="{{ url_for('profile_selection') }}"
+                class="secondary-link"
+            >
+                Continue to StudyBot
+            </a>
+
+        {% else %}
+
+            <div class="welcome">WELCOME TO STUDYBOT</div>
+
+            <h1>Create a Study Profile</h1>
+
+            <p class="subtitle">
+                Give each learner their own username, password, and study space.
+            </p>
+
+            <div class="info-box">
+                You can create multiple study profiles under your main
+                StudyBot account. Each profile can have its own study
+                history and progress.
+            </div>
+
+            {% if error %}
+                <div class="error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form
+                method="POST"
+                action="{{ url_for('create_profile') }}"
+            >
+
+                <div class="field">
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter a username"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="confirm_password">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Enter the password again"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit">
+                    Create Study Profile
+                </button>
+
+            </form>
+
+            <a
+                href="{{ url_for('profile_selection') }}"
+                class="secondary-link"
+            >
+                Continue without creating a profile
+            </a>
+
+        {% endif %}
+
+        <div class="footer-note">
+            You can create additional profiles whenever you need them.
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

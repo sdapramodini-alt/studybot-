@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyBot - Quiz</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <style>
+
+        /* Keep the page scrollable */
+
+        html, body {
+
+            min-height: 100%;
+
+            height: auto;
+
+            overflow-y: auto !important;
+
+        }
+
+
+
+        body { min-height: 100vh; }
+
+
+
+        .app {
+
+            min-height: 100vh;
+
+            height: auto !important;
+
+            overflow: visible !important;
+
+        }
+
+
+
+        .chat-area {
+
+            min-height: 100vh;
+
+            height: auto !important;
+
+            overflow: visible !important;
+
+            overflow-x: hidden;
+
+            padding-bottom: 40px;
+
+        }
+
+
+
+        .quiz-container {
+
+            max-width: 950px;
+
+            margin: 25px auto;
+
+            padding-bottom: 50px;
+
+        }
+
+
+
+        .quiz-card {
+
+            background: var(--card-bg, #fff);
+
+            border-radius: 14px;
+
+            padding: 25px;
+
+            margin-bottom: 22px;
+
+            box-shadow: 0 3px 12px rgba(0,0,0,.07);
+
+        }
+
+
+
+        .quiz-button {
+
+            border: none;
+
+            border-radius: 8px;
+
+            padding: 12px 22px;
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+            margin: 5px;
+
+        }
+
+
+
+        .primary-button { background: #635bff; color: white; }
+
+        .secondary-button { background: #e9e9f2; color: #333; }
+
+
+
+        .quiz-button:disabled {
+
+            opacity: .5;
+
+            cursor: not-allowed;
+
+        }
+
+
+
+        .setup-field { margin: 18px 0; }
+
+
+
+        .setup-field label {
+
+            display: block;
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+
+        }
+
+
+
+        .setup-field input,
+
+        .setup-field select {
+
+            width: 100%;
+
+            max-width: 500px;
+
+            box-sizing: border-box;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 8px;
+
+            font-size: 15px;
+
+        }
+
+
+
+        .option-button {
+
+            display: block;
+
+            width: 100%;
+
+            box-sizing: border-box;
+
+            text-align: left;
+
+            padding: 14px;
+
+            margin: 10px 0;
+
+            border: 1px solid #ddd;
+
+            border-radius: 9px;
+
+            background: transparent;
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+            color: inherit;
+
+        }
+
+
+
+        .option-button:hover { background: #f0efff; }
+
+
+
+        .option-button.selected {
+
+            background: #e8e6ff;
+
+            border: 2px solid #635bff;
+
+        }
+
+
+
+        .progress-track {
+
+            width: 100%;
+
+            height: 9px;
+
+            background: #e8e8ee;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+            margin: 15px 0;
+
+        }
+
+
+
+        .progress-fill {
+
+            height: 100%;
+
+            width: 0;
+
+            background: #635bff;
+
+            transition: width .3s ease;
+
+        }
+
+
+
+        .history-table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            margin-top: 18px;
+
+        }
+
+
+
+        .history-table th,
+
+        .history-table td {
+
+            padding: 13px 10px;
+
+            text-align: left;
+
+            border-bottom: 1px solid #e5e5e5;
+
+        }
+
+
+
+        .history-table th { background: #f5f5fa; }
+
+
+
+        .history-row { cursor: pointer; }
+
+        .history-row:hover { background: #f5f4ff; }
+
+
+
+        .history-empty {
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: #777;
+
+        }
+
+
+
+        .result-score {
+
+            font-size: 35px;
+
+            font-weight: bold;
+
+            color: #635bff;
+
+            margin: 15px 0;
+
+        }
+
+
+
+        .review-item {
+
+            padding: 18px;
+
+            border: 1px solid #e1e1e8;
+
+            border-radius: 10px;
+
+            margin: 15px 0;
+
+            overflow-wrap: anywhere;
+
+        }
+
+
+
+        .review-correct { color: #198344; font-weight: bold; }
+
+        .review-incorrect { color: #c62828; font-weight: bold; }
+
+        .muted-text { color: #777; }
+
+        .hidden { display: none !important; }
+
+
+
+        .quiz-message {
+
+            margin: 12px 0;
+
+            padding: 12px;
+
+            border-radius: 8px;
+
+            background: #fff4d6;
+
+            color: #705000;
+
+        }
+
+
+
+        /* Small clickable arrow for the answer review */
+
+        .review-heading {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 12px;
+
+            padding: 12px 4px;
+
+            margin-top: 20px;
+
+            cursor: pointer;
+
+            user-select: none;
+
+            border-bottom: 1px solid #e5e5e5;
+
+        }
+
+
+
+        .review-heading h2 {
+
+            margin: 0;
+
+            font-size: 18px;
+
+        }
+
+
+
+        .review-arrow {
+
+            display: inline-block;
+
+            font-size: 20px;
+
+            line-height: 1;
+
+            transition: transform .2s ease;
+
+        }
+
+
+
+        .review-arrow.open { transform: rotate(180deg); }
+
+
+
+        #answer-review-list { padding-top: 10px; }
+
+
+
+        @media (max-width: 650px) {
+
+            .quiz-card { padding: 16px; }
+
+
+
+            .history-table th,
+
+            .history-table td {
+
+                padding: 9px 5px;
+
+                font-size: 12px;
+
+            }
+
+
+
+            .quiz-button { max-width: 100%; }
+
+        }
+
+    </style>
+
+</head>
+
+
+
+<body>
+
+
+
+    <div
+
+    id="studybot-user"
+
+    data-username="{{ username }}"
+
+    data-profile-id="{{ profile_id or '' }}"
+    data-initial-quiz='{{ initial_quiz|default(none)|tojson|forceescape }}'
+    data-manual-quiz-id='{{ manual_quiz_id|default(none)|tojson|forceescape }}'
+
+    style="display: none;"
+
+></div>
+
+
+
+<div class="app">
+
+
+
+  <style>
+    .study-tools-group { margin: 0; padding: 0; flex-shrink: 0; }
+    .study-tools-summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .study-tools-summary::-webkit-details-marker { display: none; }
+    .study-tools-chevron { margin-left: auto; transition: transform .18s ease; }
+    .study-tools-group[open] .study-tools-chevron { transform: rotate(180deg); }
+    .study-tools-submenu { margin: 2px 0 8px 12px; padding-left: 8px; border-left: 2px solid var(--border-color, rgba(128,128,128,.25)); }
+    .study-tools-link { display: flex; align-items: center; gap: 10px; text-decoration: none; padding-top: 9px; padding-bottom: 9px; font-size: .94em; }
+    .study-tools-link span:last-child { min-width: 0; }
+    .study-tools-link.active { background: #eef2ff; color: #4f46e5; font-weight: 600; }
+    .study-tools-summary:focus-visible, .study-tools-link:focus-visible { outline: 2px solid #635bff; outline-offset: 2px; }
+  </style>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">S</div><div class="brand-text"><div class="brand-name">StudyBot</div><div class="brand-subtitle">Your study companion</div></div></div>
+    <nav class="sidebar-nav">
+      <p class="nav-item" onclick="window.location.href='/'"><span class="nav-icon">📚</span><span>My Chats</span></p>
+      <details class="study-tools-group" open>
+        <summary class="nav-item study-tools-summary"><span class="nav-icon">🎓</span><span>Study Tools</span><span class="study-tools-chevron" aria-hidden="true">▾</span></summary>
+        <div class="study-tools-submenu">
+          <a class="nav-item study-tools-link active" href="/quiz"><span class="nav-icon">📝</span><span>Quizzes</span></a>
+          <a class="nav-item study-tools-link " href="/quiz-schedule"><span class="nav-icon">🗓️</span><span>Weekly Quiz Schedule</span></a>
+          <a class="nav-item study-tools-link" href="/paper-generator"><span class="nav-icon">📄</span><span>Paper Generator</span></a>
+        </div>
+      </details>
+      <p class="nav-item" onclick="window.location.href='/week-report'"><span class="nav-icon">📊</span><span>Week Report</span></p>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="settings" onclick="window.location.href='/settings'"><span class="nav-icon">⚙️</span><span>Settings</span></div>
+      <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">Logout</a>
+    </div>
+  </aside>
+
+    <!-- MAIN AREA -->
+
+    <main class="chat-area">
+
+        <h2>📝 Quiz</h2>
+
+
+
+        <div class="welcome">
+
+            <h1>Test Your Knowledge</h1>
+
+            <p>Create a quiz, practise what you have learned, and review your answers.</p>
+
+        </div>
+
+
+
+        <div class="quiz-container">
+
+
+
+            <!-- GENERATE QUIZ -->
+
+            <section class="quiz-card" id="generate-quiz-section">
+
+                <h2>🎯 Ready to Test Yourself?</h2>
+
+                <p>Create a new quiz whenever you're ready.</p>
+
+
+
+                <button class="quiz-button primary-button" onclick="openQuizSetup()">
+
+                    🚀 Generate Quiz
+
+                </button>
+
+            </section>
+
+
+
+            <!-- QUIZ SETUP -->
+
+            <section class="quiz-card hidden" id="quiz-setup-section">
+
+                <h2>⚙️ Set Up Your Quiz</h2>
+
+
+
+                <div class="setup-field">
+
+                    <label for="quiz-topic">Topic</label>
+
+                    <input type="text" id="quiz-topic"
+
+                           placeholder="e.g. Engineering Mathematics">
+
+                </div>
+
+
+
+                <div class="setup-field">
+
+                    <label for="question-count">Number of Questions</label>
+
+                    <select id="question-count">
+
+                        <option value="5">5 Questions</option>
+
+                        <option value="10" selected>10 Questions</option>
+
+                        <option value="15">15 Questions</option>
+
+                        <option value="20">20 Questions</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="setup-field">
+
+                    <label for="quiz-difficulty">Difficulty Level</label>
+
+                    <select id="quiz-difficulty">
+
+                        <option value="Basic">Basic</option>
+
+                        <option value="Intermediate">Intermediate</option>
+
+                        <option value="Hard I">Hard I</option>
+
+                        <option value="Hard II">Hard II</option>
+
+                        <option value="Hard III">Hard III</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <p id="setup-message" class="quiz-message hidden"></p>
+
+
+
+                <button class="quiz-button primary-button"
+
+                        id="generate-questions-button" onclick="startQuiz()">
+
+                    Generate Questions
+
+                </button>
+
+
+
+                <button class="quiz-button secondary-button" onclick="closeQuizSetup()">
+
+                    Cancel
+
+                </button>
+
+            </section>
+
+
+
+            <!-- ACTIVE QUIZ -->
+
+            <section class="quiz-card hidden" id="active-quiz-section">
+
+                <h2 id="active-quiz-title">Quiz</h2>
+
+
+
+                <div class="progress-track">
+
+                    <div class="progress-fill" id="progress-fill"></div>
+
+                </div>
+
+
+
+                <p id="question-progress" class="muted-text"></p>
+
+                <h3 id="question-text"></h3>
+
+                <div id="question-options"></div>
+
+                <p id="answer-message" class="quiz-message hidden"></p>
+
+
+
+                <button class="quiz-button primary-button"
+
+                        id="next-question-button" onclick="nextQuestion()" disabled>
+
+                    Next Question
+
+                </button>
+
+
+
+                <button class="quiz-button secondary-button" onclick="cancelActiveQuiz()">
+
+                    Exit Quiz
+
+                </button>
+
+            </section>
+
+
+
+            <!-- RESULTS -->
+
+            <section class="quiz-card hidden" id="quiz-result-section">
+
+                <h2>🎉 Quiz Completed!</h2>
+
+
+
+                <p id="result-topic"></p>
+
+                <div class="result-score" id="result-score"></div>
+
+                <p id="result-details"></p>
+
+
+
+                <button class="quiz-button primary-button"
+
+                        id="current-review-toggle" onclick="showAnswerReview()">
+
+                    Review Answers
+
+                </button>
+
+
+
+                <button class="quiz-button secondary-button" onclick="startNewQuiz()">
+
+                    Try Another Quiz
+
+                </button>
+
+
+
+                <!-- Clicking the small arrow expands/collapses the answers -->
+
+                <div id="answer-review-section" class="hidden">
+
+                    <div class="review-heading" onclick="toggleCurrentAnswers()"
+
+                         role="button" tabindex="0"
+
+                         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCurrentAnswers();}">
+
+                        <h2>📖 Answer Review</h2>
+
+                        <span id="current-review-arrow" class="review-arrow">⌄</span>
+
+                    </div>
+
+
+
+                    <div id="answer-review-list"></div>
+
+                </div>
+
+
+
+                <button class="quiz-button secondary-button hidden"
+
+                        id="back-to-history-button" onclick="backToHistory()">
+
+                    ← Back to Quiz History
+
+                </button>
+
+            </section>
+
+
+
+            <!-- QUIZ HISTORY -->
+
+            <section class="quiz-card" id="quiz-history-section">
+
+                <h2>📚 Quiz History</h2>
+
+                <p class="muted-text">
+
+                    Select a previous quiz to review its questions, answers, and results.
+
+                </p>
+
+
+
+                <div id="quiz-history-content">
+
+                    <p class="history-empty">Loading quiz history...</p>
+
+                </div>
+
+            </section>
+
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+const userElement =
+
+    document.getElementById("studybot-user");
+
+
+
+// Read Flask/Jinja values from HTML data attributes.
+// This keeps the JavaScript valid in editors such as VS Code.
+window.STUDYBOT_INITIAL_QUIZ = JSON.parse(
+    userElement?.dataset.initialQuiz || "null"
+);
+window.STUDYBOT_MANUAL_QUIZ_ID = JSON.parse(
+    userElement?.dataset.manualQuizId || "null"
+);
+
+const currentUsername =
+
+    userElement?.dataset.username || "guest";
+
+const profileStorageId =
+
+    userElement?.dataset.profileId || currentUsername;
+
+
+
+const HISTORY_KEY =
+
+    "studybotQuizResults_profile_" + profileStorageId;
+
+
+
+let currentQuestions = [];
+
+let currentQuestionIndex = 0;
+
+let selectedAnswers = [];
+
+let currentTopic = "";
+
+let currentDifficulty = "";
+
+let currentQuizId = null;
+
+let currentQuizStartedAt = null;
+
+let quizCompleted = false;
+
+let savedReviewResult = null;
+
+let viewingSavedQuiz = false;
+
+
+
+/* BASIC HELPERS */
+
+
+
+function getElement(id) {
+
+    return document.getElementById(id);
+
+}
+
+
+
+function showElement(id) {
+
+    getElement(id).classList.remove("hidden");
+
+}
+
+
+
+function hideElement(id) {
+
+    getElement(id).classList.add("hidden");
+
+}
+
+
+
+function escapeHtml(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+
+        "<": "&lt;",
+
+        ">": "&gt;",
+
+        '"': "&quot;",
+
+        "'": "&#039;"
+
+    })[char]);
+
+}
+
+
+
+function createQuizId() {
+
+    return "quiz-" + Date.now() + "-" +
+
+           Math.random().toString(36).slice(2, 9);
+
+}
+
+
+
+function formatDate(value) {
+
+    if (!value) return "Unknown date";
+
+
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+
+        ? "Unknown date"
+
+        : date.toLocaleString();
+
+}
+
+
+
+function getQuizHistory() {
+
+    try {
+
+        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+
+        return Array.isArray(history) ? history : [];
+
+    } catch (error) {
+
+        console.error("Could not read quiz history:", error);
+
+        return [];
+
+    }
+
+}
+
+
+
+function saveQuizHistory(history) {
+
+    try {
+
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Could not save quiz history:", error);
+
+        alert("StudyBot could not save this quiz. Your browser storage may be full.");
+
+        return false;
+
+    }
+
+}
+
+
+
+function getQuestionText(question) {
+
+    if (typeof question === "string") return question;
+
+
+
+    return question?.question ||
+
+           question?.text ||
+
+           question?.question_text ||
+
+           "Question unavailable";
+
+}
+
+
+
+function getQuestionOptions(question) {
+
+    const options = question?.options || question?.choices || [];
+
+
+
+    if (Array.isArray(options)) {
+
+        return options.map(option => {
+
+            if (typeof option === "string" || typeof option === "number") {
+
+                return String(option);
+
+            }
+
+
+
+            return String(option?.text ?? option?.value ?? option?.label ?? "");
+
+        });
+
+    }
+
+
+
+    if (options && typeof options === "object") {
+
+        return Object.values(options).map(String);
+
+    }
+
+
+
+    return [];
+
+}
+
+
+
+function getCorrectAnswer(question) {
+
+    return question?.answer ??
+
+           question?.correct_answer ??
+
+           question?.correctAnswer ??
+
+           question?.correct_option ??
+
+           question?.correct ??
+
+           null;
+
+}
+
+
+
+function getExplanation(question) {
+
+    return question?.explanation ||
+
+           question?.reason ||
+
+           question?.solution ||
+
+           "No explanation was provided for this question.";
+
+}
+
+
+
+function findCorrectOptionIndex(question) {
+
+    const answer = getCorrectAnswer(question);
+
+    if (answer === null || answer === undefined) return -1;
+
+
+
+    const options = getQuestionOptions(question);
+
+
+
+    if (typeof answer === "number") {
+
+        if (answer >= 0 && answer < options.length) return answer;
+
+        if (answer >= 1 && answer <= options.length) return answer - 1;
+
+    }
+
+
+
+    const text = String(answer).trim();
+
+
+
+    let index = options.findIndex(option =>
+
+        option.trim().toLowerCase() === text.toLowerCase()
+
+    );
+
+
+
+    if (index !== -1) return index;
+
+
+
+    const letter = text.match(/^([A-D])(?:[\).:\-]\s*(.*))?$/i);
+
+
+
+    if (letter) {
+
+        const letterIndex = letter[1].toUpperCase().charCodeAt(0) - 65;
+
+
+
+        if (letter[2]) {
+
+            const textIndex = options.findIndex(option =>
+
+                option.trim().toLowerCase() === letter[2].trim().toLowerCase()
+
+            );
+
+            if (textIndex !== -1) return textIndex;
+
+        }
+
+
+
+        if (letterIndex >= 0 && letterIndex < options.length) {
+
+            return letterIndex;
+
+        }
+
+    }
+
+
+
+    return -1;
+
+}
+
+
+
+function calculateScore(questions, answers) {
+
+    let correct = 0;
+
+
+
+    questions.forEach((question, index) => {
+
+        if (
+
+            findCorrectOptionIndex(question) !== -1 &&
+
+            answers[index] !== null &&
+
+            answers[index] !== undefined &&
+
+            Number(answers[index]) === findCorrectOptionIndex(question)
+
+        ) {
+
+            correct++;
+
+        }
+
+    });
+
+
+
+    return correct;
+
+}
+
+
+
+function calculateMarks(questions, answers) {
+
+    let earned = 0;
+
+    let total = 0;
+
+
+
+    questions.forEach((question, index) => {
+
+        const marks = Number(question?.marks) || 1;
+
+        total += marks;
+
+
+
+        if (
+
+            findCorrectOptionIndex(question) !== -1 &&
+
+            answers[index] !== null &&
+
+            answers[index] !== undefined &&
+
+            Number(answers[index]) === findCorrectOptionIndex(question)
+
+        ) {
+
+            earned += marks;
+
+        }
+
+    });
+
+
+
+    return { earnedMarks: earned, totalMarks: total };
+
+}
+
+
+
+/* QUIZ SETUP */
+
+
+
+function openQuizSetup() {
+
+    viewingSavedQuiz = false;
+
+    hideElement("quiz-result-section");
+
+    hideElement("active-quiz-section");
+
+    showElement("quiz-setup-section");
+
+
+
+    getElement("setup-message").textContent = "";
+
+    hideElement("setup-message");
+
+    getElement("quiz-topic").focus();
+
+}
+
+
+
+function closeQuizSetup() {
+
+    hideElement("quiz-setup-section");
+
+}
+
+
+
+function resetQuizState() {
+
+    currentQuestions = [];
+
+    currentQuestionIndex = 0;
+
+    selectedAnswers = [];
+
+    currentTopic = "";
+
+    currentDifficulty = "";
+
+    currentQuizId = null;
+
+    currentQuizStartedAt = null;
+
+    quizCompleted = false;
+
+    savedReviewResult = null;
+
+    viewingSavedQuiz = false;
+
+}
+
+
+
+/* GENERATE QUIZ */
+
+
+
+async function startQuiz() {
+
+    const topic = getElement("quiz-topic").value.trim();
+
+    const count = Number(getElement("question-count").value);
+
+    const difficulty = getElement("quiz-difficulty").value;
+
+    const message = getElement("setup-message");
+
+    const button = getElement("generate-questions-button");
+
+
+
+    if (!topic) {
+
+        message.textContent = "Please enter a topic first.";
+
+        showElement("setup-message");
+
+        getElement("quiz-topic").focus();
+
+        return;
+
+    }
+
+
+
+    button.disabled = true;
+
+    button.textContent = "Generating Questions...";
+
+    message.textContent = "Please wait while StudyBot prepares your quiz.";
+
+    showElement("setup-message");
+
+
+
+    try {
+
+        const response = await fetch("/generate-quiz", {
+
+            method: "POST",
+
+            headers: { "Content-Type": "application/json" },
+
+            body: JSON.stringify({
+
+                topic: topic,
+
+                number_of_questions: count,
+
+                question_count: count,
+
+                num_questions: count,
+
+                difficulty: difficulty,
+
+                level: difficulty
+
+            })
+
+        });
+
+
+
+        let data;
+
+
+
+        try {
+
+            data = await response.json();
+
+        } catch {
+
+            throw new Error("The server returned an invalid response.");
+
+        }
+
+
+
+        if (!response.ok) {
+
+            throw new Error(data.error || data.message || "Could not generate the quiz.");
+
+        }
+
+
+
+        const questions = Array.isArray(data)
+
+            ? data
+
+            : (data.questions || data.quiz || data.data?.questions || []);
+
+
+
+        if (!Array.isArray(questions) || questions.length === 0) {
+
+            throw new Error(data.error || data.message || "No questions were returned.");
+
+        }
+
+
+
+        resetQuizState();
+
+
+
+        currentQuestions = questions;
+
+        currentTopic = topic;
+
+        currentDifficulty = difficulty;
+
+        currentQuestionIndex = 0;
+
+        selectedAnswers = new Array(questions.length).fill(null);
+
+        currentQuizId = createQuizId();
+
+        currentQuizStartedAt = new Date().toISOString();
+
+        quizCompleted = false;
+
+
+
+        hideElement("quiz-setup-section");
+
+        hideElement("quiz-result-section");
+
+        hideElement("generate-quiz-section");
+
+        showElement("active-quiz-section");
+
+
+
+        getElement("active-quiz-title").textContent = topic + " — " + difficulty;
+
+
+
+        showQuestion();
+
+
+
+    } catch (error) {
+
+        console.error("Quiz generation error:", error);
+
+        message.textContent = error.message || "Something went wrong. Please try again.";
+
+        showElement("setup-message");
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = "Generate Questions";
+
+    }
+
+}
+
+
+
+/* DISPLAY QUESTION */
+
+
+
+function showQuestion() {
+
+    const question = currentQuestions[currentQuestionIndex];
+
+    if (!question) return;
+
+
+
+    const options = getQuestionOptions(question);
+
+
+
+    getElement("question-progress").textContent =
+
+        "Question " + (currentQuestionIndex + 1) + " of " + currentQuestions.length;
+
+
+
+    getElement("progress-fill").style.width =
+
+        ((currentQuestionIndex + 1) / currentQuestions.length * 100) + "%";
+
+
+
+    getElement("question-text").textContent = getQuestionText(question);
+
+
+
+    const container = getElement("question-options");
+
+    container.innerHTML = "";
+
+    hideElement("answer-message");
+
+
+
+    options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "option-button";
+
+        button.textContent = String.fromCharCode(65 + index) + ". " + option;
+
+
+
+        button.addEventListener("click", () => selectAnswer(index));
+
+        container.appendChild(button);
+
+    });
+
+
+
+    const nextButton = getElement("next-question-button");
+
+    nextButton.disabled =
+
+        selectedAnswers[currentQuestionIndex] === null ||
+
+        selectedAnswers[currentQuestionIndex] === undefined;
+
+
+
+    nextButton.textContent =
+
+        currentQuestionIndex === currentQuestions.length - 1
+
+            ? "Finish Quiz"
+
+            : "Next Question";
+
+
+
+    if (selectedAnswers[currentQuestionIndex] !== null &&
+
+        selectedAnswers[currentQuestionIndex] !== undefined) {
+
+        highlightSelectedAnswer(selectedAnswers[currentQuestionIndex]);
+
+    }
+
+}
+
+
+
+function selectAnswer(index) {
+
+    if (quizCompleted) return;
+
+
+
+    selectedAnswers[currentQuestionIndex] = index;
+
+    highlightSelectedAnswer(index);
+
+    getElement("next-question-button").disabled = false;
+
+}
+
+
+
+function highlightSelectedAnswer(index) {
+
+    getElement("question-options")
+
+        .querySelectorAll(".option-button")
+
+        .forEach((button, buttonIndex) => {
+
+            button.classList.toggle("selected", buttonIndex === Number(index));
+
+        });
+
+}
+
+
+
+function nextQuestion() {
+
+    if (selectedAnswers[currentQuestionIndex] === null ||
+
+        selectedAnswers[currentQuestionIndex] === undefined) {
+
+        return;
+
+    }
+
+
+
+    if (currentQuestionIndex < currentQuestions.length - 1) {
+
+        currentQuestionIndex++;
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+}
+
+
+
+/* FINISH QUIZ AND SAVE HISTORY */
+
+
+
+function showResult() {
+
+    if (quizCompleted) return;
+
+    quizCompleted = true;
+
+
+
+    const correct = calculateScore(currentQuestions, selectedAnswers);
+
+    const marks = calculateMarks(currentQuestions, selectedAnswers);
+
+    const percentage = currentQuestions.length
+
+        ? Math.round(correct / currentQuestions.length * 100)
+
+        : 0;
+
+
+
+    const result = {
+
+        id: currentQuizId || createQuizId(),
+
+        quizId: currentQuizId,
+
+        topic: currentTopic,
+
+        difficulty: currentDifficulty,
+
+        questionCount: currentQuestions.length,
+
+        numberOfQuestions: currentQuestions.length,
+
+        totalQuestions: currentQuestions.length,
+
+        questions: currentQuestions,
+
+        selectedAnswers: selectedAnswers.slice(),
+
+        answers: selectedAnswers.slice(),
+
+        correctAnswers: correct,
+
+        score: correct,
+
+        percentage: percentage,
+
+        earnedMarks: marks.earnedMarks,
+
+        totalMarks: marks.totalMarks,
+
+        date: currentQuizStartedAt || new Date().toISOString(),
+
+        completedAt: new Date().toISOString()
+
+    };
+
+
+
+    savedReviewResult = result;
+
+    saveCompletedQuiz(result);
+
+    if (window.STUDYBOT_MANUAL_QUIZ_ID) {
+        fetch(`/api/manual-quizzes/${window.STUDYBOT_MANUAL_QUIZ_ID}/complete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ score: correct, percentage: percentage })
+        }).catch(error => console.error("Could not update manual quiz status:", error));
+    }
+
+
+    hideElement("active-quiz-section");
+
+    hideElement("quiz-setup-section");
+
+    hideElement("generate-quiz-section");
+
+    showElement("quiz-result-section");
+
+    hideElement("back-to-history-button");
+
+
+
+    getElement("result-topic").textContent =
+
+        currentTopic + " (" + currentDifficulty + ")";
+
+
+
+    getElement("result-score").textContent = percentage + "%";
+
+
+
+    getElement("result-details").textContent =
+
+        "You answered " + correct + " out of " + currentQuestions.length +
+
+        " questions correctly. Marks: " + marks.earnedMarks +
+
+        " / " + marks.totalMarks + ".";
+
+
+
+    resetAnswerReview();
+
+    loadQuizHistory();
+
+
+
+    getElement("quiz-result-section").scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+}
+
+
+
+function saveCompletedQuiz(result) {
+
+    const history = getQuizHistory();
+
+    const index = history.findIndex(item =>
+
+        item.id === result.id || item.quizId === result.id
+
+    );
+
+
+
+    if (index !== -1) history[index] = result;
+
+    else history.unshift(result);
+
+
+
+    saveQuizHistory(history);
+
+}
+
+
+
+/* ANSWER REVIEW */
+
+
+
+function resetAnswerReview() {
+
+    hideElement("answer-review-section");
+
+    hideElement("answer-review-list");
+
+
+
+    const arrow = getElement("current-review-arrow");
+
+    if (arrow) arrow.classList.remove("open");
+
+
+
+    const button = getElement("current-review-toggle");
+
+    if (button) button.textContent = "Review Answers";
+
+
+
+    getElement("answer-review-list").innerHTML = "";
+
+}
+
+
+
+function showAnswerReview() {
+
+    if (!savedReviewResult) return;
+
+
+
+    const section = getElement("answer-review-section");
+
+    const list = getElement("answer-review-list");
+
+
+
+    list.innerHTML = "";
+
+
+
+    const questions = savedReviewResult.questions || [];
+
+    const answers =
+
+        savedReviewResult.selectedAnswers ||
+
+        savedReviewResult.answers ||
+
+        [];
+
+
+
+    questions.forEach((question, index) => {
+
+        const options = getQuestionOptions(question);
+
+        const correctIndex = findCorrectOptionIndex(question);
+
+        const selectedIndex = answers[index];
+
+
+
+        const item = document.createElement("div");
+
+        item.className = "review-item";
+
+
+
+        const title = document.createElement("h3");
+
+        title.textContent = "Question " + (index + 1) + ": " + getQuestionText(question);
+
+        item.appendChild(title);
+
+
+
+        options.forEach((option, optionIndex) => {
+
+            const line = document.createElement("p");
+
+            line.textContent = String.fromCharCode(65 + optionIndex) + ". " + option;
+
+
+
+            if (optionIndex === correctIndex) {
+
+                line.classList.add("review-correct");
+
+                line.textContent += " ✓ Correct answer";
+
+            }
+
+
+
+            if (selectedIndex !== null &&
+
+                selectedIndex !== undefined &&
+
+                Number(selectedIndex) === optionIndex) {
+
+                if (Number(selectedIndex) !== correctIndex) {
+
+                    line.classList.add("review-incorrect");
+
+                }
+
+                line.textContent += " — Your answer";
+
+            }
+
+
+
+            item.appendChild(line);
+
+        });
+
+
+
+        const answerLine = document.createElement("p");
+
+        answerLine.innerHTML = "<strong>Correct answer:</strong> " +
+
+            escapeHtml(
+
+                correctIndex !== -1
+
+                    ? options[correctIndex]
+
+                    : String(getCorrectAnswer(question) ?? "Not provided")
+
+            );
+
+        item.appendChild(answerLine);
+
+
+
+        const explanation = document.createElement("p");
+
+        explanation.innerHTML = "<strong>Explanation:</strong> " +
+
+            escapeHtml(getExplanation(question));
+
+        item.appendChild(explanation);
+
+
+
+        list.appendChild(item);
+
+    });
+
+
+
+    showElement("answer-review-section");
+
+    showElement("answer-review-list");
+
+    getElement("current-review-arrow").classList.add("open");
+
+
+
+    getElement("quiz-result-section").scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+}
+
+
+
+/* SMALL ARROW: COLLAPSE OR EXPAND ANSWERS */
+
+
+
+function toggleCurrentAnswers() {
+
+    const list = getElement("answer-review-list");
+
+    const arrow = getElement("current-review-arrow");
+
+
+
+    if (list.classList.contains("hidden")) {
+
+        showElement("answer-review-list");
+
+        arrow.classList.add("open");
+
+    } else {
+
+        hideElement("answer-review-list");
+
+        arrow.classList.remove("open");
+
+    }
+
+}
+
+
+
+/* QUIZ HISTORY TABLE */
+
+
+
+function loadQuizHistory() {
+
+    const history = getQuizHistory();
+
+    const container = getElement("quiz-history-content");
+
+    container.innerHTML = "";
+
+
+
+    if (history.length === 0) {
+
+        container.innerHTML =
+
+            '<p class="history-empty">No quizzes completed yet. Generate your first quiz!</p>';
+
+        return;
+
+    }
+
+
+
+    const table = document.createElement("table");
+
+    table.className = "history-table";
+
+
+
+    table.innerHTML = `
+
+        <thead>
+
+            <tr>
+
+                <th>Date</th>
+
+                <th>Topic</th>
+
+                <th>Level</th>
+
+                <th>Questions</th>
+
+                <th>Score</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody></tbody>
+
+    `;
+
+
+
+    const tbody = table.querySelector("tbody");
+
+
+
+    history.forEach((result, index) => {
+
+        const row = document.createElement("tr");
+
+        row.className = "history-row";
+
+
+
+        const questions = Array.isArray(result.questions) ? result.questions : [];
+
+        const count = result.questionCount ??
+
+                      result.numberOfQuestions ??
+
+                      result.totalQuestions ??
+
+                      questions.length;
+
+
+
+        const score = result.percentage !== undefined
+
+            ? result.percentage + "%"
+
+            : (result.score !== undefined ? result.score : "—");
+
+
+
+        row.innerHTML = `
+
+            <td>${escapeHtml(formatDate(result.completedAt || result.date || result.timestamp))}</td>
+
+            <td>${escapeHtml(result.topic || "Untitled quiz")}</td>
+
+            <td>${escapeHtml(result.difficulty || result.level || "—")}</td>
+
+            <td>${escapeHtml(count)}</td>
+
+            <td>${escapeHtml(score)}</td>
+
+        `;
+
+
+
+        row.title = "Click to review this quiz";
+
+        row.addEventListener("click", () => openSavedQuiz(index));
+
+        tbody.appendChild(row);
+
+    });
+
+
+
+    container.appendChild(table);
+
+}
+
+
+
+/* OPEN AN OLD QUIZ FOR REVIEW */
+
+
+
+function openSavedQuiz(historyIndex) {
+
+    const history = getQuizHistory();
+
+    const result = history[historyIndex];
+
+
+
+    if (!result) {
+
+        alert("This saved quiz could not be found.");
+
+        return;
+
+    }
+
+
+
+    const questions = Array.isArray(result.questions)
+
+        ? result.questions
+
+        : (Array.isArray(result.quizQuestions) ? result.quizQuestions : []);
+
+
+
+    if (questions.length === 0) {
+
+        alert("This saved quiz does not contain its question data, so it cannot be reviewed.");
+
+        return;
+
+    }
+
+
+
+    let answers = result.selectedAnswers || result.answers || result.userAnswers || [];
+
+
+
+    if (!Array.isArray(answers)) answers = [];
+
+
+
+    const normalizedAnswers = questions.map((question, index) => {
+
+        const value = answers[index];
+
+
+
+        if (value === null || value === undefined || value === "") return null;
+
+        if (typeof value === "number") return value;
+
+
+
+        const options = getQuestionOptions(question);
+
+        const textIndex = options.findIndex(option =>
+
+            option.trim().toLowerCase() === String(value).trim().toLowerCase()
+
+        );
+
+
+
+        if (textIndex !== -1) return textIndex;
+
+
+
+        const letter = String(value).trim().match(/^[A-D]$/i);
+
+        if (letter) return letter[0].toUpperCase().charCodeAt(0) - 65;
+
+
+
+        const numeric = Number(value);
+
+        return Number.isInteger(numeric) && numeric >= 0 && numeric < options.length
+
+            ? numeric
+
+            : null;
+
+    });
+
+
+
+    currentQuestions = questions;
+
+    currentTopic = result.topic || "Saved Quiz";
+
+    currentDifficulty = result.difficulty || result.level || "Basic";
+
+    selectedAnswers = normalizedAnswers;
+
+    currentQuestionIndex = 0;
+
+    currentQuizId = result.id || result.quizId || null;
+
+    currentQuizStartedAt = result.date || result.timestamp || null;
+
+    quizCompleted = true;
+
+    viewingSavedQuiz = true;
+
+
+
+    savedReviewResult = {
+
+        ...result,
+
+        questions: questions,
+
+        selectedAnswers: normalizedAnswers
+
+    };
+
+
+
+    const correct = calculateScore(questions, normalizedAnswers);
+
+    const marks = calculateMarks(questions, normalizedAnswers);
+
+    const percentage = questions.length
+
+        ? Math.round(correct / questions.length * 100)
+
+        : 0;
+
+
+
+    hideElement("generate-quiz-section");
+
+    hideElement("quiz-setup-section");
+
+    hideElement("active-quiz-section");
+
+    showElement("quiz-result-section");
+
+    showElement("back-to-history-button");
+
+
+
+    getElement("result-topic").textContent =
+
+        currentTopic + " (" + currentDifficulty + ")";
+
+
+
+    getElement("result-score").textContent = percentage + "%";
+
+
+
+    getElement("result-details").textContent =
+
+        "You answered " + correct + " out of " + questions.length +
+
+        " questions correctly. Marks: " + marks.earnedMarks +
+
+        " / " + marks.totalMarks + ".";
+
+
+
+    resetAnswerReview();
+
+    showAnswerReview();
+
+}
+
+
+
+/* RETURN TO HISTORY */
+
+
+
+function backToHistory() {
+
+    hideElement("quiz-result-section");
+
+    hideElement("active-quiz-section");
+
+    hideElement("quiz-setup-section");
+
+    showElement("generate-quiz-section");
+
+    showElement("quiz-history-section");
+
+
+
+    resetQuizState();
+
+    resetAnswerReview();
+
+    loadQuizHistory();
+
+
+
+    getElement("quiz-history-section").scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "start"
+
+    });
+
+}
+
+
+
+/* EXIT / START ANOTHER QUIZ */
+
+
+
+function cancelActiveQuiz() {
+
+    if (!confirm("Are you sure you want to exit this quiz? Your unfinished attempt will not be saved.")) {
+
+        return;
+
+    }
+
+
+
+    hideElement("active-quiz-section");
+
+    showElement("generate-quiz-section");
+
+    resetQuizState();
+
+}
+
+
+
+function startNewQuiz() {
+
+    hideElement("quiz-result-section");
+
+    hideElement("active-quiz-section");
+
+    hideElement("quiz-setup-section");
+
+    showElement("generate-quiz-section");
+
+
+
+    resetQuizState();
+
+    resetAnswerReview();
+
+
+
+    getElement("quiz-topic").value = "";
+
+    getElement("question-count").value = "10";
+
+    getElement("quiz-difficulty").value = "Basic";
+
+
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+}
+
+
+
+/* INITIAL PAGE LOAD */
+
+
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    loadQuizHistory();
+    hideElement("quiz-setup-section");
+    hideElement("active-quiz-section");
+    hideElement("quiz-result-section");
+    hideElement("answer-review-section");
+    showElement("generate-quiz-section");
+
+    const initialQuiz = window.STUDYBOT_INITIAL_QUIZ;
+    if (initialQuiz && Array.isArray(initialQuiz.questions) && initialQuiz.questions.length) {
+        resetQuizState();
+        currentQuestions = initialQuiz.questions;
+        currentTopic = initialQuiz.topic || "Study plan quiz";
+        currentDifficulty = initialQuiz.difficulty || "Basic";
+        currentQuestionIndex = 0;
+        selectedAnswers = new Array(currentQuestions.length).fill(null);
+        currentQuizId = createQuizId();
+        currentQuizStartedAt = new Date().toISOString();
+        quizCompleted = false;
+        hideElement("generate-quiz-section");
+        hideElement("quiz-setup-section");
+        hideElement("quiz-result-section");
+        showElement("active-quiz-section");
+        getElement("active-quiz-title").textContent = currentTopic + " — " + currentDifficulty;
+        showQuestion();
+    }
+
+});
+
+
+/* Expose handlers used by inline HTML onclick attributes. */
+window.openQuizSetup = openQuizSetup;
+window.closeQuizSetup = closeQuizSetup;
+window.startQuiz = startQuiz;
+window.nextQuestion = nextQuestion;
+window.cancelActiveQuiz = cancelActiveQuiz;
+window.showAnswerReview = showAnswerReview;
+window.startNewQuiz = startNewQuiz;
+window.toggleCurrentAnswers = toggleCurrentAnswers;
+window.backToHistory = backToHistory;
+
+</script>
+
+</body>
+</html>

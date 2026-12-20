@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Welcome to StudyBot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #f6f7ff 0%,
+                    #eef2ff 50%,
+                    #f8f7ff 100%
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 24px;
+
+            color: #1f2937;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 24px;
+
+            padding: 42px 42px 36px;
+
+            box-shadow:
+                0 20px 55px rgba(31, 41, 55, 0.10);
+
+            text-align: center;
+        }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+
+            margin: 0 auto 22px;
+
+            border-radius: 18px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #7c3aed
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: white;
+
+            font-size: 28px;
+            font-weight: 700;
+
+            box-shadow:
+                0 10px 25px rgba(
+                    99,
+                    102,
+                    241,
+                    0.20
+                );
+        }
+
+        .welcome {
+            font-size: 13px;
+
+            font-weight: 600;
+
+            color: #6366f1;
+
+            margin-bottom: 8px;
+
+            letter-spacing: 0.3px;
+        }
+
+        h1 {
+            margin: 0;
+
+            font-size: 30px;
+
+            line-height: 1.25;
+
+            color: #111827;
+
+            font-weight: 700;
+        }
+
+        .subtitle {
+            margin: 13px auto 30px;
+
+            max-width: 410px;
+
+            font-size: 15px;
+
+            line-height: 1.6;
+
+            color: #6b7280;
+        }
+
+        .question-box {
+            background: #f9fafb;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 16px;
+
+            padding: 20px;
+
+            margin-bottom: 22px;
+        }
+
+        .question-title {
+            margin: 0 0 6px;
+
+            font-size: 16px;
+
+            font-weight: 650;
+
+            color: #374151;
+        }
+
+        .question-text {
+            margin: 0;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+
+            color: #6b7280;
+        }
+
+        .buttons {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+
+            padding: 14px 18px;
+
+            border-radius: 12px;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease,
+                background 0.15s ease;
+        }
+
+        .yes-button {
+            border: none;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #7c3aed
+                );
+
+            box-shadow:
+                0 7px 18px rgba(
+                    99,
+                    102,
+                    241,
+                    0.20
+                );
+        }
+
+        .yes-button:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 10px 24px rgba(
+                    99,
+                    102,
+                    241,
+                    0.28
+                );
+        }
+
+        .no-button {
+            background: white;
+
+            border: 1px solid #d1d5db;
+
+            color: #4b5563;
+        }
+
+        .no-button:hover {
+            background: #f9fafb;
+
+            border-color: #9ca3af;
+
+            transform: translateY(-1px);
+        }
+
+        .button-main {
+            display: block;
+
+            font-size: 15px;
+        }
+
+        .button-sub {
+            display: block;
+
+            margin-top: 3px;
+
+            font-size: 12px;
+
+            font-weight: 400;
+
+            opacity: 0.85;
+        }
+
+        .footer-text {
+            margin-top: 25px;
+
+            font-size: 12px;
+
+            color: #9ca3af;
+
+            line-height: 1.5;
+        }
+
+        @media (max-width: 520px) {
+
+            .card {
+                padding: 34px 24px 30px;
+
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <div class="logo">
+                S
+            </div>
+
+            <div class="welcome">
+                WELCOME TO STUDYBOT
+            </div>
+
+            <h1>
+                Let's set up your study space
+            </h1>
+
+            <p class="subtitle">
+                You can use StudyBot on your own, or create
+                separate profiles for different learners.
+                You can always change this later.
+            </p>
+
+
+            <div class="question-box">
+
+                <p class="question-title">
+                    How would you like to use StudyBot?
+                </p>
+
+                <p class="question-text">
+                    Multiple profiles give each learner their
+                    own username, password, and study space.
+                </p>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('profile_choice') }}"
+            >
+
+                <div class="buttons">
+
+                    <button
+                        type="submit"
+                        name="choice"
+                        value="yes"
+                        class="yes-button"
+                    >
+
+                        <span class="button-main">
+                            Create study profiles
+                        </span>
+
+                        <span class="button-sub">
+                            Give each learner their own account space
+                        </span>
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        name="choice"
+                        value="no"
+                        class="no-button"
+                    >
+
+                        <span class="button-main">
+                            Continue with my account
+                        </span>
+
+                        <span class="button-sub">
+                            No separate profiles needed
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <div class="footer-text">
+                Don't worry — you can create profiles later
+                if you decide you need them.
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

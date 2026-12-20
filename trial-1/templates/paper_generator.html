@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Generator | StudyBot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+
+      .study-tools-group{margin:4px 0;padding:0;border:0}
+      .study-tools-summary{list-style:none;cursor:pointer;user-select:none}
+      .study-tools-summary::-webkit-details-marker{display:none}
+      .study-tools-summary::marker{content:""}
+      .study-tools-chevron{margin-left:auto;font-size:18px;transition:transform .18s ease;color:#8b8ca7}
+      .study-tools-group[open] .study-tools-chevron{transform:rotate(180deg)}
+      .study-tools-submenu{display:flex;flex-direction:column;gap:5px;margin:5px 0 10px 17px;padding:4px 0 4px 11px;border-left:2px solid #e5e7ff}
+      .sidebar .nav-item,.sidebar-nav .nav-item{display:flex;align-items:center;gap:11px;min-height:42px;padding:10px 12px;border-radius:10px;text-decoration:none;color:#5b6074;font-size:14px;font-weight:500;cursor:pointer;transition:background .16s ease,color .16s ease}
+      .sidebar .nav-item:hover,.sidebar-nav .nav-item:hover{background:#f3f4ff;color:#4338ca}
+      .sidebar .study-tools-link{font-size:13px;min-height:39px;padding:9px 10px}
+      .sidebar .study-tools-link.active{background:linear-gradient(100deg,#eeedff,#f6f4ff);color:#4338ca;font-weight:700;box-shadow:inset 3px 0 0 #635bff}
+      .sidebar .nav-icon{width:22px;min-width:22px;text-align:center;font-size:17px}
+      .sidebar .brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+      .sidebar .brand-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#6366f1,#7c3aed);display:flex;align-items:center;justify-content:center;color:white;font-size:20px;font-weight:800;box-shadow:0 7px 18px #6366f133}
+      .sidebar .brand-name{font-size:18px;font-weight:750;color:#111827;line-height:1.2}
+      .sidebar .brand-subtitle{margin-top:3px;font-size:11px;color:#9ca3af}
+      .sidebar .sidebar-bottom{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:7px}
+      .sidebar .settings{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;text-decoration:none;color:#5b6074;font-size:14px;cursor:pointer}
+      .sidebar .settings:hover{background:#f3f4ff;color:#4338ca}
+      .sidebar .logout-link{display:block;padding:11px 12px;border-radius:10px;text-decoration:none;color:#6b7280;font-size:14px}
+      .sidebar .logout-link:hover{background:#fff1f2;color:#be123c}
+      @media(max-width:760px){.sidebar{width:225px;min-width:225px}}
+
+    .paper-main { flex:1; min-width:0; padding:32px; overflow-y:auto; }
+    .paper-wrap { max-width:850px; margin:0 auto; }
+    .paper-card { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:26px; box-shadow:0 8px 24px rgba(35,40,80,.06); margin-top:20px; }
+    .paper-card h1 { margin-top:0; }
+    .paper-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .paper-field { display:flex; flex-direction:column; gap:7px; }
+    .paper-field.full { grid-column:1/-1; }
+    .paper-field label { font-weight:600; font-size:14px; }
+    .paper-field input,.paper-field select { padding:12px; border:1px solid #d1d5db; border-radius:9px; font:inherit; background:white; }
+    .paper-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+    .paper-btn { padding:12px 17px; border:0; border-radius:9px; cursor:pointer; font-weight:600; font-size:14px; }
+    .paper-primary { background:#635bff; color:white; }
+    .paper-secondary { background:#efefff; color:#3730a3; }
+    .paper-message { margin-top:16px; padding:12px; border-radius:9px; background:#f3f4f6; }
+    .paper-message.error { background:#fff0f0; color:#991b1b; }
+    .paper-message.success { background:#ecfdf3; color:#166534; }
+    .paper-downloads { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+    .paper-downloads a { color:#4338ca; font-weight:600; }
+    .paper-muted { color:#6b7280; line-height:1.6; }
+    @media(max-width:700px) { .paper-main{padding:18px;} .paper-form-grid{grid-template-columns:1fr;} .paper-field.full{grid-column:auto;} }
+  </style>
+</head>
+<body>
+<div id="studybot-user" data-username="{{ username }}" data-profile-id="{{ profile_id or '' }}" style="display:none"></div>
+<div class="app">
+  <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-text"><div class="brand-name">StudyBot</div><div class="brand-subtitle">Your study companion</div></div>
+      </div>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a class="nav-item" href="/"><span class="nav-icon">📚</span><span>My Chats</span></a>
+        <details class="study-tools-group" open>
+          <summary class="nav-item study-tools-summary"><span class="nav-icon">🎓</span><span>Study Tools</span><span class="study-tools-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="study-tools-submenu">
+            <a class="nav-item study-tools-link " href="/quiz" ><span class="nav-icon">📝</span><span>Quizzes</span></a>
+            <a class="nav-item study-tools-link " href="/quiz-schedule" ><span class="nav-icon">🗓️</span><span>Weekly Quiz Schedule</span></a>
+            <a class="nav-item study-tools-link active" href="/paper-generator" aria-current="page"><span class="nav-icon">📄</span><span>Paper Generator</span></a>
+          </div>
+        </details>
+        <a class="nav-item" href="/week-report"><span class="nav-icon">📊</span><span>Week Report</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="settings" href="/settings"><span class="nav-icon">⚙️</span><span>Settings</span></a>
+        <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">Logout</a>
+      </div>
+    </aside>
+  <main class="paper-main">
+    <div class="paper-wrap">
+      <p class="paper-muted">STUDY TOOLS / PAPER GENERATOR</p>
+      <h1>📄 Paper Generator</h1>
+      <p class="paper-muted">Create a practice examination on any topic and download the question paper and answer paper as two separate PDFs.</p>
+      <section class="paper-card">
+        <h2>Set up your paper</h2>
+        <form id="paper-form">
+          <div class="paper-form-grid">
+            <div class="paper-field full"><label for="paper-topic">Topic or subject</label><input id="paper-topic" name="topic" required maxlength="250" placeholder="e.g. Engineering Mechanics — Moments of Inertia"></div>
+            <div class="paper-field"><label for="paper-level">Study level</label><select id="paper-level"><option>School</option><option selected>University</option><option>Professional</option></select></div>
+            <div class="paper-field"><label for="paper-count">Number of questions</label><select id="paper-count"><option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option></select></div>
+            <div class="paper-field"><label for="paper-type">Question type</label><select id="paper-type"><option>Mixed questions</option><option>MCQs</option><option>Structured questions</option><option>Calculation questions</option><option>Essay questions</option></select></div>
+            <div class="paper-field"><label for="paper-difficulty">Difficulty</label><select id="paper-difficulty"><option>Easy</option><option>Medium</option><option>Hard</option><option selected>Mixed</option></select></div>
+          </div>
+          <div class="paper-actions"><button class="paper-btn paper-primary" id="generate-button" type="submit">Generate both PDFs</button></div>
+        </form>
+        <div id="paper-message" class="paper-message" hidden role="status"></div>
+        <div id="paper-downloads" class="paper-downloads" hidden></div>
+      </section>
+      <section class="paper-card" id="previous-papers">
+        <h2>Previous Papers</h2>
+        <p class="paper-muted">Saved papers remain available after restarting StudyBot. Only papers belonging to your selected profile are shown.</p>
+        <div id="paper-history-message" class="paper-message" role="status">Loading your paper history…</div>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;margin-top:12px">
+          <thead><tr style="text-align:left;border-bottom:1px solid #e5e7eb">
+            <th style="padding:10px 8px">Date</th><th style="padding:10px 8px">Topic</th><th style="padding:10px 8px">Level</th><th style="padding:10px 8px">Questions</th><th style="padding:10px 8px">Action</th>
+          </tr></thead><tbody id="paper-history-rows"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+const form = document.getElementById('paper-form');
+const button = document.getElementById('generate-button');
+const message = document.getElementById('paper-message');
+const downloads = document.getElementById('paper-downloads');
+function downloadPdf(base64, filename) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.textContent = '⬇ Download ' + filename;
+  downloads.appendChild(link);
+}
+const historyMessage = document.getElementById('paper-history-message');
+const historyRows = document.getElementById('paper-history-rows');
+
+function addHistoryDownload(base64, filename) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.textContent = '⬇ Download ' + filename;
+  link.style.marginRight = '16px';
+  downloads.appendChild(link);
+}
+
+async function loadPaperHistory() {
+  try {
+    const response = await fetch('/api/paper-history');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load history.');
+    historyRows.replaceChildren();
+    if (!data.papers.length) {
+      historyMessage.hidden = false;
+      historyMessage.textContent = 'No previous papers yet. Generate your first paper above.';
+      return;
+    }
+    historyMessage.hidden = true;
+    data.papers.forEach(paper => {
+      const row = document.createElement('tr');
+      row.style.borderBottom = '1px solid #e5e7eb';
+      [paper.created_at || '', paper.topic, paper.level, paper.question_count].forEach(value => {
+        const cell = document.createElement('td'); cell.style.padding = '10px 8px';
+        cell.textContent = value; row.appendChild(cell);
+      });
+      const action = document.createElement('td'); action.style.padding = '10px 8px';
+      const view = document.createElement('button'); view.type = 'button';
+      view.className = 'paper-btn paper-secondary'; view.textContent = 'View / Download';
+      view.addEventListener('click', async () => {
+        view.disabled = true; view.textContent = 'Loading…';
+        try {
+          const r = await fetch('/api/paper-history/' + encodeURIComponent(paper.id));
+          const detail = await r.json();
+          if (!r.ok) throw new Error(detail.error || 'Could not open paper.');
+          downloads.replaceChildren();
+          addHistoryDownload(detail.question_pdf, detail.question_filename);
+          addHistoryDownload(detail.answer_pdf, detail.answer_filename);
+          downloads.hidden = false; message.hidden = false;
+          message.className = 'paper-message success';
+          message.textContent = 'Opened saved paper: ' + detail.topic + '. Download either PDF below.';
+          document.getElementById('paper-form').scrollIntoView({behavior:'smooth',block:'start'});
+        } catch (error) {
+          historyMessage.hidden = false; historyMessage.className = 'paper-message error';
+          historyMessage.textContent = error.message || 'Could not open saved paper.';
+        } finally { view.disabled = false; view.textContent = 'View / Download'; }
+      });
+      action.appendChild(view); row.appendChild(action); historyRows.appendChild(row);
+    });
+  } catch (error) {
+    historyMessage.hidden = false; historyMessage.className = 'paper-message error';
+    historyMessage.textContent = error.message || 'Could not load paper history.';
+  }
+}
+loadPaperHistory();
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  downloads.replaceChildren(); downloads.hidden = true;
+  message.hidden = false; message.className = 'paper-message';
+  message.textContent = 'Generating your questions and answers. This may take a little while…';
+  button.disabled = true; button.textContent = 'Generating…';
+  try {
+    const response = await fetch('/generate-paper', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        topic:document.getElementById('paper-topic').value.trim(),
+        level:document.getElementById('paper-level').value,
+        question_count:Number(document.getElementById('paper-count').value),
+        question_type:document.getElementById('paper-type').value,
+        difficulty:document.getElementById('paper-difficulty').value
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Paper generation failed.');
+    downloadPdf(result.question_pdf, result.question_filename);
+    downloadPdf(result.answer_pdf, result.answer_filename);
+    downloads.hidden = false;
+    message.className = 'paper-message success';
+    message.textContent = `Done! Generated ${result.question_count} questions. Download the question paper and answer paper separately below. This paper has been saved to Previous Papers.`;
+    await loadPaperHistory();
+  } catch (error) {
+    message.className = 'paper-message error';
+    message.textContent = error.message || 'Something went wrong. Please try again.';
+  } finally {
+    button.disabled = false; button.textContent = 'Generate both PDFs';
+  }
+});
+</script>
+</body>
+</html>

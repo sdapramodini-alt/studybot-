@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StudyBot - Week Report</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .study-tools-group { margin: 0; padding: 0; }
+        .study-tools-summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .study-tools-summary::-webkit-details-marker { display: none; }
+        .study-tools-chevron { margin-left: auto; transition: transform .18s ease; }
+        .study-tools-group[open] .study-tools-chevron { transform: rotate(180deg); }
+        .study-tools-submenu { margin: 2px 0 8px 12px; padding-left: 8px; border-left: 2px solid var(--border-color, rgba(128,128,128,.25)); }
+        .study-tools-link { display: flex; align-items: center; gap: 10px; text-decoration: none; padding-top: 9px; padding-bottom: 9px; font-size: .94em; }
+        .study-tools-link span:last-child { min-width: 0; }
+        .sidebar .settings { cursor: pointer; }
+    
+    /* StudyBot weekly analytics dashboard — compact card layout */
+    body:has(.report-section) { background:#f2f5f5; }
+    body:has(.report-section) .sidebar {
+        background:linear-gradient(180deg,#116f68 0%,#075b56 100%);
+        border-right:0;color:#fff;box-shadow:4px 0 22px rgba(5,65,61,.12);
+    }
+    body:has(.report-section) .sidebar h1,
+    body:has(.report-section) .sidebar .nav-item,
+    body:has(.report-section) .sidebar .settings,
+    body:has(.report-section) .sidebar .logout-link { color:#fff; }
+    body:has(.report-section) .sidebar .nav-item:hover,
+    body:has(.report-section) .sidebar .nav-item.active-page,
+    body:has(.report-section) .sidebar .settings:hover { background:rgba(255,255,255,.14); }
+    body:has(.report-section) .study-tools-submenu { border-left-color:rgba(255,255,255,.25); }
+    body:has(.report-section) .chat-area {
+        height:100vh;min-height:100vh;overflow-y:auto;overflow-x:hidden;
+        padding:22px clamp(14px,2vw,28px) 32px;background:#f2f5f5;
+        display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+        grid-auto-rows:min-content;gap:13px;align-content:start;
+    }
+    body:has(.report-section) .chat-area>h2 { display:none; }
+    body:has(.report-section) .chat-area .welcome {
+        grid-column:1/-1;margin:0;padding:19px 24px;border-radius:14px;text-align:left;
+        background:linear-gradient(110deg,#0d7068 0%,#168d7d 70%,#1b9b88 100%);
+        box-shadow:0 7px 20px rgba(11,105,96,.12);
+    }
+    body:has(.report-section) .welcome h1 {font-size:clamp(21px,2vw,27px);margin:0 0 5px;}
+    body:has(.report-section) .welcome p {font-size:12px;max-width:720px;line-height:1.5;margin:0;}
+    body:has(.report-section) .report-section {
+        min-width:0;margin:0;padding:15px 16px;border:1px solid #e6eceb;border-radius:13px;
+        box-shadow:0 3px 12px rgba(24,57,54,.045);background:#fff;overflow:hidden;
+    }
+    body:has(.report-section) .report-section h2 {font-size:13px;color:#253d3a;margin:0 0 8px;}
+    body:has(.report-section) .report-section>p {font-size:11px;color:#82918e;margin:0 0 10px;}
+    /* KPI strip */
+    body:has(.report-section) .report-section:nth-of-type(2) {grid-column:1/-1;}
+    body:has(.report-section) .report-section:nth-of-type(2) .report-cards {
+        display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px;
+    }
+    body:has(.report-section) .report-card {border:0;border-radius:10px;background:#f2f7f6;padding:13px 12px;min-width:0;}
+    body:has(.report-section) .report-card h3 {font-size:10px;line-height:1.35;margin:0 0 8px;color:#72827f;}
+    body:has(.report-section) .report-card p {font-size:clamp(19px,1.8vw,25px);color:#11796e;line-height:1.1;margin:0;}
+    /* Chart and insight cards */
+    body:has(.report-section) .report-section:nth-of-type(3) {grid-column:span 2;}
+    body:has(.report-section) .report-section:nth-of-type(4) {grid-column:span 1;}
+    body:has(.report-section) .report-section:nth-of-type(5) {grid-column:span 1;}
+    body:has(.report-section) .report-section:nth-of-type(6) {grid-column:span 1;}
+    body:has(.report-section) .report-section:nth-of-type(7) {grid-column:span 2;}
+    body:has(.report-section) .report-section:nth-of-type(8) {grid-column:span 1;}
+    body:has(.report-section) canvas {max-width:100%;height:auto;}
+    body:has(.report-section) #improvement-chart,
+    body:has(.report-section) #emotion-chart {width:100%;max-height:205px;}
+    body:has(.report-section) #weak-areas,
+    body:has(.report-section) #weekly-analysis,
+    body:has(.report-section) #next-week-advice {font-size:12px;line-height:1.55;color:#566763;}
+    body:has(.report-section) #emotion-list {gap:7px;}
+    @media(max-width:1100px){
+      body:has(.report-section) .chat-area{grid-template-columns:repeat(2,minmax(0,1fr));}
+      body:has(.report-section) .report-section:nth-of-type(2){grid-column:1/-1;}
+      body:has(.report-section) .report-section:nth-of-type(2) .report-cards{grid-template-columns:repeat(3,minmax(0,1fr));}
+      body:has(.report-section) .report-section:nth-of-type(3),body:has(.report-section) .report-section:nth-of-type(7){grid-column:span 2;}
+      body:has(.report-section) .report-section:nth-of-type(4),body:has(.report-section) .report-section:nth-of-type(5),body:has(.report-section) .report-section:nth-of-type(6),body:has(.report-section) .report-section:nth-of-type(8){grid-column:span 1;}
+    }
+    @media(max-width:680px){
+      body:has(.report-section) .chat-area{grid-template-columns:1fr;padding:14px 11px 24px;}
+      body:has(.report-section) .welcome,body:has(.report-section) .report-section{grid-column:1!important;}
+      body:has(.report-section) .report-section:nth-of-type(2) .report-cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+    }
+    </style>
+</head>
+
+<body>
+
+<div
+    id="studybot-user"
+    data-username="{{ username }}"
+    data-profile-id="{{ profile_id or '' }}"
+    style="display: none;"
+></div>
+
+<div class="app">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <h1>🤖 StudyBot</h1>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-item" onclick="window.location.href='/'" style="cursor:pointer;">
+                <span class="nav-icon">📚</span><span>My Chats</span>
+            </p>
+
+            <details class="study-tools-group" open>
+                <summary class="nav-item study-tools-summary">
+                    <span class="nav-icon">🎓</span>
+                    <span>Study Tools</span>
+                    <span class="study-tools-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="study-tools-submenu">
+                    <a class="nav-item study-tools-link" href="/quiz">
+                        <span class="nav-icon">📝</span><span>Quizzes</span>
+                    </a>
+                    <a class="nav-item study-tools-link" href="/quiz-schedule">
+                        <span class="nav-icon">🗓️</span><span>Weekly Quiz Scheduler</span>
+                    </a>
+                    <a class="nav-item study-tools-link" href="/paper-generator">
+                        <span class="nav-icon">📄</span><span>Paper Generator</span>
+                    </a>
+                </div>
+            </details>
+
+            <p class="nav-item active-page" aria-current="page">
+                <span class="nav-icon">📊</span><span>Week Report</span>
+            </p>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="settings" role="link" tabindex="0"
+                 onclick="window.location.href='/settings'"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='/settings';}">
+                <span class="nav-icon">⚙️</span><span>Settings</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN REPORT AREA
+    ====================================================== -->
+
+    <main class="chat-area">
+
+        <h2>📊 Week Report</h2>
+
+
+        <!-- =================================================
+             WELCOME
+        ================================================== -->
+
+        <div class="welcome">
+
+            <h1>Your Weekly Learning Report</h1>
+
+            <p>
+                Here's a summary of your study activity,
+                quiz performance, emotions and progress.
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             WEEKLY OVERVIEW
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>📈 Weekly Overview</h2>
+
+            <div class="report-cards">
+
+                <div class="report-card">
+
+                    <h3>Questions Asked</h3>
+
+                    <p id="questions-count">
+                        0
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>Quizzes Completed</h3>
+
+                    <p id="quiz-count">
+                        0
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>Average Quiz Score</h3>
+
+                    <p id="average-score">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>Improvement</h3>
+
+                    <p id="improvement">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>Days Studied</h3>
+
+                    <p id="days-count">
+                        0
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             IMPROVEMENT GRAPH
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>📈 Improvement This Week</h2>
+
+            <p>
+                Your quiz performance throughout the week.
+            </p>
+
+            <div id="improvement-message">
+
+                <p>
+                    Complete some quizzes to see your
+                    improvement throughout the week.
+                </p>
+
+            </div>
+
+            <canvas id="improvement-chart"></canvas>
+
+        </div>
+
+
+
+        <!-- =================================================
+             DIFFICULTY PROGRESS
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>🎯 Difficulty Progress</h2>
+
+            <p>
+                Your performance across different quiz difficulty levels.
+            </p>
+
+
+            <div class="report-cards">
+
+                <div class="report-card">
+
+                    <h3>🟢 Basic</h3>
+
+                    <p id="basic-score">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>🟡 Intermediate</h3>
+
+                    <p id="intermediate-score">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>🔴 Hard I</h3>
+
+                    <p id="hard1-score">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>🔴 Hard II</h3>
+
+                    <p id="hard2-score">
+                        —
+                    </p>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <h3>🔴 Hard III</h3>
+
+                    <p id="hard3-score">
+                        —
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             AREAS TO IMPROVE
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>🔍 Areas to Improve</h2>
+
+            <div id="weak-areas">
+
+                <p>
+                    Complete AI-generated quizzes to identify
+                    the topics and skills that need more practice.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             EMOTIONS
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>🧠 Emotions Detected</h2>
+
+            <p>
+                Emotions detected during your study sessions this week.
+            </p>
+
+
+            <div id="emotion-results">
+
+                <p id="emotion-message">
+                    No emotion data yet.
+                </p>
+
+                <div id="emotion-list"></div>
+
+                <canvas id="emotion-chart"></canvas>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             AI WEEKLY ANALYSIS
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>🤖 AI Weekly Analysis</h2>
+
+            <div id="weekly-analysis">
+
+                <p>
+                    Your AI-generated weekly analysis will appear
+                    here once enough quiz and study data has been collected.
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             NEXT WEEK
+        ================================================== -->
+
+        <div class="report-section">
+
+            <h2>🎯 Suggestions for Next Week</h2>
+
+            <div id="next-week-advice">
+
+                <p>
+                    StudyBot will provide suggestions based on
+                    your study activity, quiz performance and
+                    detected emotions.
+                </p>
+
+            </div>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+
+
+<script>
+
+console.log("Week Report loaded successfully.");
+
+
+// ==========================================================
+// LOAD CHAT DATA
+// ==========================================================
+
+const userElement =
+    document.getElementById("studybot-user");
+
+const currentUsername =
+    userElement?.dataset.username || "guest";
+const profileStorageId =
+    userElement?.dataset.profileId || currentUsername;
+
+const chatsStorageKey =
+    "studybotChats_profile_" + profileStorageId;
+
+const chats =
+    JSON.parse(localStorage.getItem(chatsStorageKey)) || [];
+
+
+// ==========================================================
+// LOAD QUIZ DATA
+// ==========================================================
+
+const quizHistoryKey =
+    "studybotQuizResults_profile_" + profileStorageId;
+
+const quizResults =
+    JSON.parse(localStorage.getItem(quizHistoryKey)) || [];
+
+
+// ==========================================================
+// CURRENT WEEK
+// Monday → Sunday
+// ==========================================================
+
+const now = new Date();
+
+const startOfWeek = new Date(now);
+
+const day = startOfWeek.getDay();
+
+const difference =
+    day === 0 ? 6 : day - 1;
+
+startOfWeek.setDate(
+    startOfWeek.getDate() - difference
+);
+
+startOfWeek.setHours(0, 0, 0, 0);
+
+
+// ==========================================================
+// HELPER
+// ==========================================================
+
+function isThisWeek(timestamp) {
+
+    if (!timestamp) {
+        return false;
+    }
+
+    const date = new Date(timestamp);
+
+    return date >= startOfWeek && date <= now;
+
+}
+
+
+// ==========================================================
+// QUESTIONS ASKED
+// ==========================================================
+
+let questionsCount = 0;
+
+const studyDays = new Set();
+
+
+chats.forEach(chat => {
+
+    if (!chat.messages) {
+        return;
+    }
+
+    chat.messages.forEach(message => {
+
+        if (
+            message.role === "user" &&
+            message.timestamp &&
+            isThisWeek(message.timestamp)
+        ) {
+
+            questionsCount++;
+
+            const messageDate =
+                new Date(message.timestamp);
+
+            const dateKey =
+                messageDate.getFullYear() +
+                "-" +
+                String(messageDate.getMonth() + 1).padStart(2, "0") +
+                "-" +
+                String(messageDate.getDate()).padStart(2, "0");
+
+            studyDays.add(dateKey);
+
+        }
+
+    });
+
+});
+
+
+document.getElementById("questions-count").textContent =
+    questionsCount;
+
+
+document.getElementById("days-count").textContent =
+    studyDays.size;
+
+
+
+// ==========================================================
+// THIS WEEK'S QUIZ RESULTS
+// ==========================================================
+
+const weeklyQuizzes =
+    quizResults.filter(quiz => {
+
+        return isThisWeek(
+            quiz.completedAt ||
+            quiz.timestamp ||
+            quiz.date
+        );
+
+    });
+
+
+// ==========================================================
+// QUIZ COUNT
+// ==========================================================
+
+document.getElementById("quiz-count").textContent =
+    weeklyQuizzes.length;
+
+
+// ==========================================================
+// AVERAGE SCORE
+// ==========================================================
+
+let averageScore = null;
+
+
+if (weeklyQuizzes.length > 0) {
+
+    const totalPercentage =
+        weeklyQuizzes.reduce(
+            (sum, quiz) =>
+                sum + Number(quiz.percentage || 0),
+            0
+        );
+
+    averageScore =
+        totalPercentage / weeklyQuizzes.length;
+
+}
+
+
+if (averageScore !== null) {
+
+    document.getElementById("average-score").textContent =
+        Math.round(averageScore) + "%";
+
+}
+
+
+
+// ==========================================================
+// IMPROVEMENT
+// First quiz → Latest quiz
+// ==========================================================
+
+let improvement = null;
+
+
+if (weeklyQuizzes.length >= 2) {
+
+    const sortedQuizzes =
+        [...weeklyQuizzes].sort(
+            (a, b) =>
+                new Date(a.timestamp) -
+                new Date(b.timestamp)
+        );
+
+    const firstScore =
+        Number(sortedQuizzes[0].percentage || 0);
+
+    const latestScore =
+        Number(
+            sortedQuizzes[sortedQuizzes.length - 1].percentage || 0
+        );
+
+    improvement =
+        latestScore - firstScore;
+
+}
+
+
+if (improvement !== null) {
+
+    const sign =
+        improvement > 0 ? "+" : "";
+
+    document.getElementById("improvement").textContent =
+        sign + Math.round(improvement) + "%";
+
+}
+
+
+
+// ==========================================================
+// IMPROVEMENT GRAPH
+// ==========================================================
+
+const improvementCanvas =
+    document.getElementById("improvement-chart");
+
+const improvementMessage =
+    document.getElementById("improvement-message");
+
+
+if (weeklyQuizzes.length === 0) {
+
+    improvementMessage.innerHTML = `
+        <p>
+            No quiz results have been recorded this week yet.
+            Complete a quiz to begin tracking your progress.
+        </p>
+    `;
+
+} else {
+
+    improvementMessage.innerHTML = `
+        <p>
+            Your quiz performance throughout this week.
+        </p>
+    `;
+
+    const ctx =
+        improvementCanvas.getContext("2d");
+
+    improvementCanvas.width = 800;
+    improvementCanvas.height = 400;
+
+    const sortedQuizzes =
+        [...weeklyQuizzes].sort(
+            (a, b) =>
+                new Date(a.timestamp) -
+                new Date(b.timestamp)
+        );
+
+
+    const graphLeft = 70;
+    const graphRight = 750;
+    const graphTop = 50;
+    const graphBottom = 320;
+
+    const graphWidth =
+        graphRight - graphLeft;
+
+    const graphHeight =
+        graphBottom - graphTop;
+
+
+    ctx.clearRect(
+        0,
+        0,
+        improvementCanvas.width,
+        improvementCanvas.height
+    );
+
+
+    // AXES
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        graphLeft,
+        graphTop
+    );
+
+    ctx.lineTo(
+        graphLeft,
+        graphBottom
+    );
+
+    ctx.lineTo(
+        graphRight,
+        graphBottom
+    );
+
+    ctx.stroke();
+
+
+    // TITLE
+
+    ctx.font =
+        "bold 18px Arial";
+
+    ctx.textAlign =
+        "center";
+
+    ctx.fillText(
+        "Quiz Performance This Week",
+        improvementCanvas.width / 2,
+        25
+    );
+
+
+    // Y AXIS LABELS
+
+    ctx.font =
+        "13px Arial";
+
+    ctx.textAlign =
+        "right";
+
+
+    for (
+        let percentage = 0;
+        percentage <= 100;
+        percentage += 20
+    ) {
+
+        const y =
+            graphBottom -
+            (percentage / 100) *
+            graphHeight;
+
+        ctx.fillText(
+            percentage + "%",
+            graphLeft - 10,
+            y + 5
+        );
+
+    }
+
+
+    // X/Y DATA POINTS
+
+    const points =
+        sortedQuizzes.map((quiz, index) => {
+
+            const percentage =
+                Number(quiz.percentage || 0);
+
+            let x;
+
+            if (sortedQuizzes.length === 1) {
+
+                x =
+                    graphLeft +
+                    graphWidth / 2;
+
+            } else {
+
+                x =
+                    graphLeft +
+                    (index /
+                        (sortedQuizzes.length - 1)) *
+                    graphWidth;
+
+            }
+
+
+            const y =
+                graphBottom -
+                (percentage / 100) *
+                graphHeight;
+
+
+            return {
+                x: x,
+                y: y,
+                percentage: percentage
+            };
+
+        });
+
+
+    // LINE
+
+    if (points.length > 1) {
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            points[0].x,
+            points[0].y
+        );
+
+
+        points.slice(1).forEach(point => {
+
+            ctx.lineTo(
+                point.x,
+                point.y
+            );
+
+        });
+
+
+        ctx.stroke();
+
+    }
+
+
+    // POINTS + LABELS
+
+    ctx.textAlign =
+        "center";
+
+
+    points.forEach((point, index) => {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            point.x,
+            point.y,
+            6,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fill();
+
+
+        ctx.font =
+            "bold 13px Arial";
+
+        ctx.fillText(
+            Math.round(point.percentage) + "%",
+            point.x,
+            point.y - 12
+        );
+
+
+        ctx.font =
+            "12px Arial";
+
+        const date =
+            new Date(
+                sortedQuizzes[index].timestamp
+            );
+
+
+        const label =
+            date.toLocaleDateString(
+                undefined,
+                {
+                    weekday: "short"
+                }
+            );
+
+
+        ctx.fillText(
+            label,
+            point.x,
+            graphBottom + 25
+        );
+
+    });
+
+}
+
+
+
+// ==========================================================
+// DIFFICULTY PROGRESS
+// ==========================================================
+
+const difficultyData = {
+
+    "Basic": [],
+
+    "Intermediate": [],
+
+    "Hard I": [],
+
+    "Hard II": [],
+
+    "Hard III": []
+
+};
+
+
+weeklyQuizzes.forEach(quiz => {
+
+    let level =
+        quiz.difficultyLevel ||
+        quiz.difficulty ||
+        "";
+
+
+    level =
+        String(level).trim();
+
+
+    if (
+        difficultyData[level]
+    ) {
+
+        difficultyData[level].push(
+            Number(quiz.percentage || 0)
+        );
+
+    }
+
+});
+
+
+function calculateAverage(values) {
+
+    if (values.length === 0) {
+        return null;
+    }
+
+    const total =
+        values.reduce(
+            (sum, value) => sum + value,
+            0
+        );
+
+    return total / values.length;
+
+}
+
+
+const difficultyElements = {
+
+    "Basic":
+        document.getElementById("basic-score"),
+
+    "Intermediate":
+        document.getElementById("intermediate-score"),
+
+    "Hard I":
+        document.getElementById("hard1-score"),
+
+    "Hard II":
+        document.getElementById("hard2-score"),
+
+    "Hard III":
+        document.getElementById("hard3-score")
+
+};
+
+
+Object.entries(difficultyData).forEach(
+    ([difficulty, scores]) => {
+
+        const average =
+            calculateAverage(scores);
+
+
+        if (average !== null) {
+
+            difficultyElements[difficulty]
+                .textContent =
+                Math.round(average) + "%";
+
+        }
+
+    }
+);
+
+
+
+// ==========================================================
+// WEAK AREAS
+// ==========================================================
+
+const weakAreasElement =
+    document.getElementById("weak-areas");
+
+
+const weakAreaCounts = {};
+
+
+weeklyQuizzes.forEach(quiz => {
+
+    if (!Array.isArray(quiz.weakAreas)) {
+        return;
+    }
+
+
+    quiz.weakAreas.forEach(area => {
+
+        if (!weakAreaCounts[area]) {
+
+            weakAreaCounts[area] = 0;
+
+        }
+
+        weakAreaCounts[area]++;
+
+    });
+
+});
+
+
+const weakAreas =
+    Object.entries(weakAreaCounts)
+        .sort(
+            (a, b) => b[1] - a[1]
+        );
+
+
+if (weakAreas.length === 0) {
+
+    weakAreasElement.innerHTML = `
+        <p>
+            Complete AI-generated quizzes to identify
+            the topics and skills that need more practice.
+        </p>
+    `;
+
+} else {
+
+    weakAreasElement.innerHTML = "";
+
+    weakAreas.forEach(
+        ([area, count]) => {
+
+            const item =
+                document.createElement("p");
+
+            item.textContent =
+                `${area} — needs more practice`;
+
+            weakAreasElement.appendChild(item);
+
+        }
+    );
+
+}
+
+
+
+// ==========================================================
+// EMOTION DATA
+// ==========================================================
+
+const emotionCounts = {
+
+    happy: 0,
+    anxious: 0,
+    confused: 0,
+    frustrated: 0,
+    sad: 0,
+    tired: 0,
+    neutral: 0
+
+};
+
+
+chats.forEach(chat => {
+
+    if (!chat.messages) {
+        return;
+    }
+
+
+    chat.messages.forEach(message => {
+
+        if (
+            message.role === "user" &&
+            message.emotion &&
+            message.timestamp &&
+            isThisWeek(message.timestamp)
+        ) {
+
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    emotionCounts,
+                    message.emotion
+                )
+            ) {
+
+                emotionCounts[message.emotion]++;
+
+            }
+
+        }
+
+    });
+
+});
+
+
+const totalEmotions =
+    Object.values(emotionCounts)
+        .reduce(
+            (sum, value) => sum + value,
+            0
+        );
+
+
+
+let dominantEmotion =
+    "neutral";
+
+let highestCount =
+    0;
+
+
+Object.entries(emotionCounts).forEach(
+    ([emotion, count]) => {
+
+        if (count > highestCount) {
+
+            highestCount =
+                count;
+
+            dominantEmotion =
+                emotion;
+
+        }
+
+    }
+);
+
+
+let dominantPercentage =
+    0;
+
+
+if (totalEmotions > 0) {
+
+    dominantPercentage =
+        Math.round(
+            (highestCount /
+                totalEmotions) *
+            100
+        );
+
+}
+
+
+
+// ==========================================================
+// EMOTION DISPLAY
+// ==========================================================
+
+const emotionMessage =
+    document.getElementById(
+        "emotion-message"
+    );
+
+
+const emotionList =
+    document.getElementById(
+        "emotion-list"
+    );
+
+
+if (totalEmotions === 0) {
+
+    emotionMessage.textContent =
+        "No emotion data detected this week.";
+
+} else {
+
+    emotionMessage.textContent =
+        "Here are the emotions detected during your study sessions:";
+
+
+    Object.entries(emotionCounts)
+        .forEach(
+            ([emotion, count]) => {
+
+                if (count > 0) {
+
+                    const emotionItem =
+                        document.createElement("p");
+
+                    emotionItem.textContent =
+                        `${emotion}: ${count}`;
+
+                    emotionList.appendChild(
+                        emotionItem
+                    );
+
+                }
+
+            }
+        );
+
+}
+
+
+
+// ==========================================================
+// EMOTION ANALYSIS
+// ==========================================================
+
+const weeklyAnalysis =
+    document.getElementById(
+        "weekly-analysis"
+    );
+
+
+if (totalEmotions === 0) {
+
+    weeklyAnalysis.innerHTML = `
+
+        <p>
+            There is not enough emotion data yet
+            to provide a weekly analysis.
+            Keep studying and StudyBot will build
+            your report over time.
+        </p>
+
+    `;
+
+} else {
+
+    let analysis = "";
+
+
+    if (dominantEmotion === "confused") {
+
+        analysis =
+            "This week, confusion appeared more frequently than other detected emotions. Some topics may have required additional clarification. Consider spending extra time reviewing difficult concepts.";
+
+    }
+
+    else if (dominantEmotion === "anxious") {
+
+        analysis =
+            "This week, anxiety appeared more frequently than other detected emotions. Breaking difficult topics into smaller steps may make study sessions more manageable.";
+
+    }
+
+    else if (dominantEmotion === "frustrated") {
+
+        analysis =
+            "This week, frustration appeared more frequently than other detected emotions. This can happen when working through challenging problems. Consider approaching difficult problems step by step.";
+
+    }
+
+    else if (dominantEmotion === "sad") {
+
+        analysis =
+            "This week, signs of sadness appeared more frequently than other detected emotions. Keeping study sessions manageable and allowing enough time for rest may help.";
+
+    }
+
+    else if (dominantEmotion === "tired") {
+
+        analysis =
+            "This week, tiredness appeared more frequently than other detected emotions. Short study sessions with regular breaks may help maintain energy and focus.";
+
+    }
+
+    else if (dominantEmotion === "happy") {
+
+        analysis =
+            "Your study sessions were frequently associated with positive emotions this week. Continue building on the study habits that are working well for you.";
+
+    }
+
+    else {
+
+        analysis =
+            "Your detected emotions were generally neutral this week. This suggests a relatively steady study experience. Continue monitoring your study habits over time.";
+
+    }
+
+
+    weeklyAnalysis.innerHTML = `
+
+        <p>
+            ${analysis}
+        </p>
+
+        <p>
+
+            <strong>
+                Most frequent emotion:
+            </strong>
+
+            ${dominantEmotion}
+            (${dominantPercentage}% of detected emotions)
+
+        </p>
+
+        ${
+            weeklyQuizzes.length === 0
+            ?
+            `
+            <p>
+                Quiz-based AI analysis will become
+                available once quiz results are collected.
+            </p>
+            `
+            :
+            `
+            <p>
+                Quiz performance data is now available.
+                AI-based analysis will be connected
+                in the next development step.
+            </p>
+            `
+        }
+
+    `;
+
+}
+
+
+
+// ==========================================================
+// EMOTION GRAPH
+// ==========================================================
+
+const emotionChart =
+    document.getElementById(
+        "emotion-chart"
+    );
+
+
+if (
+    emotionChart &&
+    totalEmotions > 0
+) {
+
+    const ctx =
+        emotionChart.getContext("2d");
+
+
+    const emotions =
+        Object.keys(emotionCounts);
+
+    const counts =
+        Object.values(emotionCounts);
+
+
+    const maxCount =
+        Math.max(...counts, 1);
+
+
+    emotionChart.width =
+        700;
+
+    emotionChart.height =
+        350;
+
+
+    const graphLeft =
+        60;
+
+    const graphBottom =
+        290;
+
+    const graphTop =
+        40;
+
+    const graphWidth =
+        600;
+
+    const graphHeight =
+        230;
+
+
+    ctx.clearRect(
+        0,
+        0,
+        emotionChart.width,
+        emotionChart.height
+    );
+
+
+    // Y AXIS
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        graphLeft,
+        graphTop
+    );
+
+    ctx.lineTo(
+        graphLeft,
+        graphBottom
+    );
+
+    ctx.stroke();
+
+
+    // X AXIS
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        graphLeft,
+        graphBottom
+    );
+
+    ctx.lineTo(
+        graphLeft + graphWidth,
+        graphBottom
+    );
+
+    ctx.stroke();
+
+
+    const barWidth =
+        55;
+
+    const spacing =
+        30;
+
+
+    const totalBarWidth =
+        emotions.length *
+        barWidth +
+        (emotions.length - 1) *
+        spacing;
+
+
+    const startX =
+        graphLeft +
+        (
+            graphWidth -
+            totalBarWidth
+        ) / 2;
+
+
+    emotions.forEach(
+        (emotion, index) => {
+
+            const count =
+                emotionCounts[emotion];
+
+
+            const barHeight =
+                (count / maxCount) *
+                graphHeight;
+
+
+            const x =
+                startX +
+                index *
+                (
+                    barWidth +
+                    spacing
+                );
+
+
+            const y =
+                graphBottom -
+                barHeight;
+
+
+            ctx.fillRect(
+                x,
+                y,
+                barWidth,
+                barHeight
+            );
+
+
+            ctx.font =
+                "14px Arial";
+
+            ctx.textAlign =
+                "center";
+
+
+            ctx.fillText(
+                count,
+                x +
+                barWidth / 2,
+                y - 8
+            );
+
+
+            ctx.save();
+
+
+            ctx.translate(
+                x +
+                barWidth / 2,
+                graphBottom + 20
+            );
+
+
+            ctx.rotate(
+                -Math.PI / 6
+            );
+
+
+            ctx.fillText(
+                emotion,
+                0,
+                0
+            );
+
+
+            ctx.restore();
+
+        }
+    );
+
+
+    ctx.font =
+        "bold 18px Arial";
+
+    ctx.textAlign =
+        "center";
+
+
+    ctx.fillText(
+        "Emotions Detected This Week",
+        emotionChart.width / 2,
+        25
+    );
+
+}
+
+
+
+// ==========================================================
+// NEXT WEEK SUGGESTIONS
+// ==========================================================
+
+const nextWeekAdvice =
+    document.getElementById(
+        "next-week-advice"
+    );
+
+
+if (totalEmotions === 0) {
+
+    nextWeekAdvice.innerHTML = `
+
+        <p>
+            Keep using StudyBot during your study
+            sessions. Once enough study data is
+            collected, personalized suggestions
+            will appear here.
+        </p>
+
+    `;
+
+} else {
+
+    let suggestion = "";
+
+
+    if (dominantEmotion === "confused") {
+
+        suggestion =
+            "Spend some extra time reviewing topics that you found difficult. Try breaking complex problems into smaller steps.";
+
+    }
+
+    else if (dominantEmotion === "anxious") {
+
+        suggestion =
+            "Try breaking your study workload into smaller sessions. Focus on one topic at a time.";
+
+    }
+
+    else if (dominantEmotion === "frustrated") {
+
+        suggestion =
+            "When you encounter a difficult problem, try solving it step by step. Taking a short break before returning to it may also help.";
+
+    }
+
+    else if (dominantEmotion === "sad") {
+
+        suggestion =
+            "Keep your study goals manageable and avoid overloading your sessions. Give yourself enough time for rest.";
+
+    }
+
+    else if (dominantEmotion === "tired") {
+
+        suggestion =
+            "Consider using shorter study sessions with regular breaks. Avoid studying for long periods when your energy is low.";
+
+    }
+
+    else if (dominantEmotion === "happy") {
+
+        suggestion =
+            "Continue using the study methods that have been working well for you. Gradually challenge yourself with new topics or problems.";
+
+    }
+
+    else {
+
+        suggestion =
+            "Continue maintaining a consistent study routine. Keep tracking your study activity so StudyBot can identify patterns over time.";
+
+    }
+
+
+    nextWeekAdvice.innerHTML =
+        `<p>${suggestion}</p>`;
+
+}
+
+</script>
+
+</body>
+
+</html>

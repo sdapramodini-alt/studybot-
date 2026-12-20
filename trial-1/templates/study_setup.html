@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Study Setup | StudyBot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body{margin:0;background:#f5f6fc;color:#20233a;font-family:Arial,Helvetica,sans-serif}
+    .setup-wrap{max-width:980px;margin:32px auto;padding:0 18px 48px}
+    .setup-card{background:#fff;border:1px solid #e2e5ef;border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 5px 20px #2222440b}
+    h1{margin:0 0 8px}h2{margin:0 0 10px}.muted{color:#62677a;line-height:1.55}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:7px}.wide{grid-column:1/-1}
+    label{font-weight:700;font-size:.92rem}input,select,textarea{font:inherit;padding:11px 12px;border:1px solid #cfd3e1;border-radius:9px;width:100%;box-sizing:border-box;background:#fff}textarea{min-height:82px;resize:vertical}
+    .btn{border:0;border-radius:9px;padding:11px 16px;background:#4545a5;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.btn.secondary{background:#eeeef8;color:#34345f}.btn:disabled{opacity:.6;cursor:wait}.notice{padding:12px 14px;border-radius:9px;background:#f5f5ff;margin:12px 0}.error{color:#a52222}.success{color:#087443}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.report-section{background:#f8f9fd;border:1px solid #e7e9f2;border-radius:10px;padding:14px}.report-section h3{margin:0 0 8px;font-size:1rem}.report-section ul{padding-left:20px;margin:6px 0}.commitment-row{display:grid;grid-template-columns:130px 100px 100px minmax(160px,1fr) 120px auto;gap:8px;align-items:center;margin:8px 0}.commitment-row input,.commitment-row select{min-width:0}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.top-link{display:inline-block;margin-bottom:14px;color:#4545a5;text-decoration:none;font-weight:700}
+    @media(max-width:700px){.form-grid,.report-grid{grid-template-columns:1fr}.wide{grid-column:auto}.commitment-row{grid-template-columns:1fr 1fr}.commitment-row .activity{grid-column:1/-1}.setup-card{padding:18px}}
+  </style>
+</head>
+<body>
+<div class="setup-wrap">
+  <a class="top-link" href="{{ url_for('quiz_schedule_page') }}">← Return to Weekly Study Planner</a>
+  <section class="setup-card">
+    <h1>Personalised Study Setup</h1>
+    <p class="muted">Profile: <strong>{{ profile.display_name or profile.username }}</strong>. Answer what you can. StudyBot will use your answers to create a learning report and guide your study plan. This setup is optional and can be updated later.</p>
+  </section>
+
+  <section class="setup-card">
+    <h2>1. Tell StudyBot about your studies</h2>
+    <p class="muted">Please use your own experience. The report is based on what you share and is intended to support learning, not to grade or diagnose you.</p>
+    <form id="learning-form" class="form-grid">
+      <div class="field"><label for="course">Course / degree</label><input id="course" name="course" maxlength="200" placeholder="e.g. Mechanical Engineering" value="{{ saved_questionnaire.course if saved_questionnaire else '' }}"></div>
+      <div class="field"><label for="subjects">Subjects you are studying *</label><textarea id="subjects" name="subjects" required placeholder="e.g. Mathematics, Mechanics, Programming">{{ saved_questionnaire.subjects if saved_questionnaire else '' }}</textarea></div>
+      <div class="field"><label for="challenging_subjects">Subjects or topics you find challenging</label><textarea id="challenging_subjects" name="challenging_subjects" placeholder="List the topics you want more practice with">{{ saved_questionnaire.challenging_subjects if saved_questionnaire else '' }}</textarea></div>
+      <div class="field"><label for="confident_subjects">Subjects or topics you feel confident in</label><textarea id="confident_subjects" name="confident_subjects" placeholder="What feels easier or more familiar?">{{ saved_questionnaire.confident_subjects if saved_questionnaire else '' }}</textarea></div>
+      <div class="field"><label for="goals">Your learning goals</label><textarea id="goals" name="goals" placeholder="e.g. understand concepts, improve exam practice">{{ saved_questionnaire.goals if saved_questionnaire else '' }}</textarea></div>
+      <div class="field"><label for="upcoming_assessments">Upcoming exams, assignments, or deadlines</label><textarea id="upcoming_assessments" name="upcoming_assessments" placeholder="Include dates only if you know them">{{ saved_questionnaire.upcoming_assessments if saved_questionnaire else '' }}</textarea></div>
+      <div class="field"><label for="preferred_study_time">Preferred study time</label><select id="preferred_study_time" name="preferred_study_time"><option value="Flexible" {% if not saved_questionnaire or saved_questionnaire.preferred_study_time == 'Flexible' %}selected{% endif %}>Flexible</option><option value="Morning" {% if saved_questionnaire and saved_questionnaire.preferred_study_time == 'Morning' %}selected{% endif %}>Morning</option><option value="Afternoon" {% if saved_questionnaire and saved_questionnaire.preferred_study_time == 'Afternoon' %}selected{% endif %}>Afternoon</option><option value="Evening" {% if saved_questionnaire and saved_questionnaire.preferred_study_time == 'Evening' %}selected{% endif %}>Evening</option></select></div>
+      <div class="field"><label for="daily_study_hours">Realistic study time each day *</label><select id="daily_study_hours" name="daily_study_hours" required><option value="" {% if not saved_questionnaire or not saved_questionnaire.daily_study_hours %}selected{% endif %}>Choose an estimate</option>{% for value in ['Under 1 hour','1–2 hours','2–3 hours','3–4 hours','4+ hours'] %}<option value="{{ value }}" {% if saved_questionnaire and saved_questionnaire.daily_study_hours == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="learning_style">What study methods help you most?</label><select id="learning_style" name="learning_style"><option value="Not sure / mixed" {% if not saved_questionnaire or saved_questionnaire.learning_style == 'Not sure / mixed' %}selected{% endif %}>Not sure / mixed</option>{% for value in ['Practice questions','Reading and summarising','Videos and demonstrations','Flashcards and active recall','Group discussion','A mixture of methods'] %}<option value="{{ value }}" {% if saved_questionnaire and saved_questionnaire.learning_style == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="other_commitments">Other regular commitments</label><textarea id="other_commitments" name="other_commitments" placeholder="e.g. travel, clubs, work, family commitments">{{ saved_questionnaire.other_commitments if saved_questionnaire else '' }}</textarea></div>
+      <div class="field wide"><label for="wellbeing_notes">Anything else StudyBot should consider?</label><textarea id="wellbeing_notes" name="wellbeing_notes" placeholder="e.g. preferred break length, accessibility needs, times you are unavailable">{{ saved_questionnaire.wellbeing_notes if saved_questionnaire else '' }}</textarea></div>
+      <div class="wide actions"><button class="btn" type="submit" id="analysis-button">Generate My Learning Report</button><span id="analysis-message" class="muted" role="status"></span></div>
+    </form>
+  </section>
+
+  <section class="setup-card" id="report-card" {% if not saved_report %}hidden{% endif %}>
+    <h2 id="report-title">{{ saved_report.title if saved_report else 'Your Personal Learning Report' }}</h2>
+    <p id="report-summary" class="muted">{{ saved_report.student_summary if saved_report else '' }}</p>
+    <div id="report-content" class="report-grid">
+      {% if saved_report %}
+      <div class="report-section"><h3>Strengths</h3><ul>{% for item in saved_report.strengths %}<li>{{ item }}</li>{% endfor %}</ul></div>
+      <div class="report-section"><h3>Focus areas</h3><ul>{% for item in saved_report.focus_areas %}<li>{{ item }}</li>{% endfor %}</ul></div>
+      <div class="report-section"><h3>Time analysis</h3><p>{{ saved_report.time_analysis }}</p></div>
+      <div class="report-section"><h3>Recommended study strategy</h3><ul>{% for item in saved_report.study_strategy %}<li>{{ item }}</li>{% endfor %}</ul></div>
+      <div class="report-section"><h3>Quiz recommendations</h3><ul>{% for item in saved_report.quiz_recommendations %}<li><strong>{{ item.subject }}{% if item.topic %} — {{ item.topic }}{% endif %}</strong>: {{ item.reason }} ({{ item.priority }})</li>{% endfor %}</ul></div>
+      <div class="report-section"><h3>Well-being and balance</h3><ul>{% for item in saved_report.wellbeing_recommendations %}<li>{{ item }}</li>{% endfor %}</ul></div>
+      {% endif %}
+    </div>
+    <p class="muted" id="plan-basis">{{ saved_report.plan_basis if saved_report else '' }}</p>
+  </section>
+
+  <section class="setup-card">
+    <h2>2. Upload your academic timetable (optional)</h2>
+    <p class="muted">Upload a PDF, image, Excel workbook (.xlsx), or CSV. StudyBot extracts classes and fixed commitments first. Review the results and correct any mistakes before generating the plan. Generate the learning report above first for the most personalised recommendations.</p>
+    <form id="upload-form" class="form-grid" enctype="multipart/form-data">
+      <div class="field wide"><label for="schedule_file">Academic or commitments timetable</label><input id="schedule_file" name="schedule_file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.csv"></div>
+      <div class="wide actions"><button class="btn secondary" type="submit" id="upload-button">Upload and analyse timetable</button><span id="upload-message" class="muted" role="status"></span></div>
+    </form>
+    <div id="commitment-review" hidden>
+      <h3>3. Review extracted commitments</h3><p class="muted">Correct names, days, and times below. Remove anything that is not a fixed commitment.</p>
+      <div id="commitment-list"></div>
+      <div class="actions"><button class="btn" id="confirm-plan-button" type="button">Confirm and generate my weekly plan</button><span id="confirm-message" class="muted" role="status"></span></div>
+    </div>
+    <div id="plan-result" class="notice" hidden></div>
+  </section>
+  <p class="muted"><a href="{{ url_for('quiz_schedule_page') }}">Open Weekly Study Planner</a> · You can return to this report from your planner.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let draftId = null;
+const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function showMessage(id, message, isError=false){const el=$(id);el.textContent=message;el.className=isError?'error':'muted';}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function listHtml(items){return '<ul>'+((items||[]).map(x=>'<li>'+escapeHtml(typeof x==='string'?x:(x.subject?`${x.subject}${x.topic?' — '+x.topic:''}: ${x.reason||''} (${x.priority||'Suggested'})`:JSON.stringify(x)))+'</li>').join(''))+'</ul>';}
+function renderReport(report){
+  $('report-card').hidden=false;$('report-title').textContent=report.title||'Your Personal Learning Report';$('report-summary').textContent=report.student_summary||'';$('plan-basis').textContent=report.plan_basis||'';
+  const sections=[['Strengths',report.strengths],['Focus areas',report.focus_areas],['Time analysis',report.time_analysis],['Recommended study strategy',report.study_strategy],['Quiz recommendations',report.quiz_recommendations],['Well-being and balance',report.wellbeing_recommendations]];
+  $('report-content').innerHTML=sections.map(([title,items])=>'<div class="report-section"><h3>'+escapeHtml(title)+'</h3>'+(Array.isArray(items)?listHtml(items):'<p>'+escapeHtml(items||'Not provided')+'</p>')+'</div>').join('');
+}
+$('learning-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('analysis-button');button.disabled=true;showMessage('analysis-message','Analysing your answers…');
+ const data=Object.fromEntries(new FormData(e.target).entries());
+ try{const response=await fetch('/api/study-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not generate report.');renderReport(result.report);showMessage('analysis-message','Your learning report has been saved for this profile.');$('report-card').scrollIntoView({behavior:'smooth',block:'start'});}
+ catch(err){showMessage('analysis-message',err.message,true);}finally{button.disabled=false;}
+});
+function addCommitment(item={}){
+ const row=document.createElement('div');row.className='commitment-row';
+ row.innerHTML=`<select class="day" aria-label="Day">${days.map(d=>`<option ${d===item.day?'selected':''}>${d}</option>`).join('')}</select><input class="start" type="time" value="${escapeHtml(item.start||'09:00')}" aria-label="Start time" required><input class="end" type="time" value="${escapeHtml(item.end||'10:00')}" aria-label="End time" required><input class="activity" value="${escapeHtml(item.activity||'')}" aria-label="Activity" placeholder="Class or commitment" required><select class="kind" aria-label="Type"><option value="class" ${item.kind==='class'?'selected':''}>Class</option><option value="commitment" ${item.kind==='commitment'?'selected':''}>Commitment</option></select><button class="btn secondary remove" type="button">Remove</button>`;
+ row.querySelector('.remove').addEventListener('click',()=>row.remove());$('commitment-list').appendChild(row);
+}
+$('upload-form').addEventListener('submit',async e=>{
+ e.preventDefault();const file=$('schedule_file').files[0];if(!file){showMessage('upload-message','Choose a timetable file first.',true);return;}
+ const button=$('upload-button');button.disabled=true;showMessage('upload-message','Reading timetable…');
+ try{const form=new FormData();form.append('schedule_file',file);const response=await fetch('/api/uploaded-study-plan',{method:'POST',body:form});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not read timetable.');draftId=data.draft_id;$('commitment-list').innerHTML='';(data.commitments||[]).forEach(addCommitment);if(!(data.commitments||[]).length)addCommitment();$('commitment-review').hidden=false;showMessage('upload-message',`Extracted ${data.commitments.length} commitment(s) from ${data.source_filename}. Review them below.`);}
+ catch(err){showMessage('upload-message',err.message,true);}finally{button.disabled=false;}
+});
+$('confirm-plan-button').addEventListener('click',async()=>{
+ if(!draftId){showMessage('confirm-message','Upload a timetable first.',true);return;}
+ const commitments=[...$('commitment-list').querySelectorAll('.commitment-row')].map(row=>({day:row.querySelector('.day').value,start:row.querySelector('.start').value,end:row.querySelector('.end').value,activity:row.querySelector('.activity').value.trim(),kind:row.querySelector('.kind').value}));
+ const button=$('confirm-plan-button');button.disabled=true;showMessage('confirm-message','Generating your personalised weekly plan…');
+ try{const response=await fetch('/api/confirm-study-plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft_id:draftId,commitments})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not generate plan.');$('plan-result').hidden=false;$('plan-result').innerHTML='<strong>Weekly plan created.</strong> '+escapeHtml(data.created_quiz_schedules||0)+' quiz reminder(s) added. <a href="/quiz-schedule">Open your Weekly Study Planner</a>.';showMessage('confirm-message','Your confirmed timetable and personalised plan have been saved.');$('plan-result').scrollIntoView({behavior:'smooth',block:'center'});}
+ catch(err){showMessage('confirm-message',err.message,true);}finally{button.disabled=false;}
+});
+</script>
+</body></html>

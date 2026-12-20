@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>StudyBot | Login</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+
+            min-height: 100vh;
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Arial,
+                sans-serif;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #eef4ff 0%,
+                    #f8faff 45%,
+                    #eef7ff 100%
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #172033;
+
+        }
+
+
+        /* -----------------------------------------
+           BACKGROUND DECORATION
+        ----------------------------------------- */
+
+        .background-circle {
+
+            position: fixed;
+
+            border-radius: 50%;
+
+            filter: blur(2px);
+
+            opacity: 0.45;
+
+            pointer-events: none;
+
+        }
+
+
+        .circle-one {
+
+            width: 280px;
+
+            height: 280px;
+
+            background: #dce8ff;
+
+            top: -100px;
+
+            left: -80px;
+
+        }
+
+
+        .circle-two {
+
+            width: 350px;
+
+            height: 350px;
+
+            background: #e4ddff;
+
+            bottom: -140px;
+
+            right: -100px;
+
+        }
+
+
+        /* -----------------------------------------
+           LOGIN CARD
+        ----------------------------------------- */
+
+        .login-container {
+
+            width: 100%;
+
+            max-width: 430px;
+
+            padding: 20px;
+
+            position: relative;
+
+            z-index: 2;
+
+        }
+
+
+        .login-card {
+
+            background:
+                rgba(
+                    255,
+                    255,
+                    255,
+                    0.92
+                );
+
+            border: 1px solid
+                rgba(255, 255, 255, 0.8);
+
+            border-radius: 24px;
+
+            padding: 42px 38px;
+
+            box-shadow:
+                0 20px 60px
+                rgba(31, 50, 90, 0.12);
+
+            backdrop-filter: blur(12px);
+
+        }
+
+
+        /* -----------------------------------------
+           LOGO
+        ----------------------------------------- */
+
+        .logo {
+
+            width: 68px;
+
+            height: 68px;
+
+            margin: 0 auto 20px;
+
+            border-radius: 20px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4f7cff,
+                    #7657e8
+                );
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: white;
+
+            font-size: 30px;
+
+            box-shadow:
+                0 10px 25px
+                rgba(79, 124, 255, 0.28);
+
+        }
+
+
+        /* -----------------------------------------
+           TITLE
+        ----------------------------------------- */
+
+        .title {
+
+            text-align: center;
+
+            font-size: 30px;
+
+            font-weight: 700;
+
+            letter-spacing: -0.7px;
+
+            color: #172033;
+
+        }
+
+
+        .subtitle {
+
+            text-align: center;
+
+            margin-top: 8px;
+
+            margin-bottom: 32px;
+
+            color: #718096;
+
+            font-size: 15px;
+
+            line-height: 1.5;
+
+        }
+
+
+        /* -----------------------------------------
+           FORM
+        ----------------------------------------- */
+
+        .form-group {
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .form-group label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            color: #344054;
+
+        }
+
+
+        .input-wrapper {
+
+            position: relative;
+
+        }
+
+
+        .input-icon {
+
+            position: absolute;
+
+            left: 15px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            font-size: 17px;
+
+            color: #98a2b3;
+
+        }
+
+
+        input {
+
+            width: 100%;
+
+            height: 52px;
+
+            border: 1px solid #d9e0ec;
+
+            border-radius: 13px;
+
+            padding:
+                0 15px 0 44px;
+
+            font-size: 15px;
+
+            outline: none;
+
+            background: #f9fbff;
+
+            color: #172033;
+
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s,
+                background 0.2s;
+
+        }
+
+
+        input::placeholder {
+
+            color: #a0a9b8;
+
+        }
+
+
+        input:focus {
+
+            border-color: #668cff;
+
+            background: white;
+
+            box-shadow:
+                0 0 0 4px
+                rgba(102, 140, 255, 0.12);
+
+        }
+
+
+        /* -----------------------------------------
+           LOGIN BUTTON
+        ----------------------------------------- */
+
+        .login-button {
+
+            width: 100%;
+
+            height: 52px;
+
+            border: none;
+
+            border-radius: 13px;
+
+            margin-top: 5px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #4f7cff,
+                    #7057e8
+                );
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 10px 22px
+                rgba(79, 124, 255, 0.25);
+
+            transition:
+                transform 0.2s,
+                box-shadow 0.2s;
+
+        }
+
+
+        .login-button:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 14px 28px
+                rgba(79, 124, 255, 0.30);
+
+        }
+
+
+        .login-button:active {
+
+            transform: translateY(0);
+
+        }
+
+
+        /* -----------------------------------------
+           REGISTER LINK
+        ----------------------------------------- */
+
+        .register-link {
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            font-size: 14px;
+
+            color: #666;
+
+        }
+
+
+        .register-link a {
+
+            color: #667eea;
+
+            text-decoration: none;
+
+            font-weight: bold;
+
+        }
+
+
+        .register-link a:hover {
+
+            text-decoration: underline;
+
+        }
+
+
+        /* -----------------------------------------
+           ERROR MESSAGE
+        ----------------------------------------- */
+
+        .error {
+
+            margin-bottom: 20px;
+
+            padding: 12px 14px;
+
+            border-radius: 11px;
+
+            background: #fff1f2;
+
+            border: 1px solid #fecdd3;
+
+            color: #be123c;
+
+            font-size: 13px;
+
+            text-align: center;
+
+        }
+
+
+        /* -----------------------------------------
+           FOOTER
+        ----------------------------------------- */
+
+        .footer {
+
+            text-align: center;
+
+            margin-top: 26px;
+
+            color: #98a2b3;
+
+            font-size: 12px;
+
+        }
+
+
+        /* -----------------------------------------
+           RESPONSIVE
+        ----------------------------------------- */
+
+        @media (max-width: 480px) {
+
+            .login-card {
+
+                padding: 34px 24px;
+
+                border-radius: 20px;
+
+            }
+
+
+            .title {
+
+                font-size: 27px;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="background-circle circle-one"></div>
+
+    <div class="background-circle circle-two"></div>
+
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+
+            <div class="logo">
+
+                🎓
+
+            </div>
+
+
+            <h1 class="title">
+
+                Welcome to StudyBot
+
+            </h1>
+
+
+            <p class="subtitle">
+
+                Your personal AI learning assistant.
+
+                <br>
+
+                Sign in to continue learning.
+
+            </p>
+
+
+            {% if error %}
+
+                <div class="error">
+
+                    {{ error }}
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="POST">
+
+
+                <div class="form-group">
+
+                    <label for="username">
+
+                        Username
+
+                    </label>
+
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+
+                            👤
+
+                        </span>
+
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+
+                        Password
+
+                    </label>
+
+
+                    <div class="input-wrapper">
+
+                        <span class="input-icon">
+
+                            🔒
+
+                        </span>
+
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="login-button"
+                >
+
+                    Sign In
+
+                </button>
+
+
+            </form>
+
+
+            <div class="register-link">
+
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+
+                    Create Account
+
+                </a>
+
+            </div>
+
+
+            <div class="footer">
+
+                StudyBot · Learn smarter, one step at a time.
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>
